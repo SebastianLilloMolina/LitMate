@@ -1,0 +1,57 @@
+<div id="research-activity">
+{% if research.available %}
+<section class="research-indicators" aria-label="Indicadores">
+  <article class="research-card"><span>Investigador</span><strong>{{ research.state }}</strong><small>{{ research.last_cycle|date:"d/m H:i:s"|default:"Sin actividad registrada" }}</small></article>
+  <article class="research-card"><span>Obras conocidas</span><strong>{{ research.total }}</strong><small>{{ research.authors }} autores</small></article>
+  <article class="research-card"><span>Argumentos documentados</span><strong>{{ research.plot_or_summary }}</strong><small>{{ research.spanish }} con pasajes de trama en español</small></article>
+  <article class="research-card"><span>Tareas en cola</span><strong>{{ research.jobs.pending|default:0 }}</strong><small>{{ research.in_progress|length }} en ejecución</small></article>
+</section>
+<div class="research-grid">
+  <section class="research-card">
+    <h2>Cobertura bibliográfica y narrativa</h2>
+    <p class="research-muted">Fuente de este panel · Memoria bibliográfica actual (SQLite)</p>
+    <label class="research-meter">Año registrado <span>{{ research.year }} / {{ research.total }}</span><progress max="{{ research.total|default:1 }}" value="{{ research.year }}"></progress></label>
+    <label class="research-meter">Género o materia <span>{{ research.genres }} / {{ research.total }}</span><progress max="{{ research.total|default:1 }}" value="{{ research.genres }}"></progress></label>
+    <label class="research-meter">Evidencia narrativa <span>{{ research.narrative_percent }} %</span><progress max="100" value="{{ research.narrative_percent|stringformat:'f' }}"></progress></label>
+    <label class="research-meter">Recorrido del catálogo <span>{{ research.scan.position }} / {{ research.total }}</span><progress max="{{ research.total|default:1 }}" value="{{ research.scan.position }}"></progress></label>
+    <p>{{ research.scan.passes }} vueltas completas · {{ research.narrative_pending }} obras pendientes de evidencia</p>
+    <p>{{ research.topics.summary|default:0 }} sinopsis estructuradas · {{ research.developed }} con desarrollo · {{ research.topics.characters|default:0 }} con personajes</p>
+    <p>{{ research.translation_state }}.</p>
+  </section>
+  <section class="research-card">
+    <h2>Productividad</h2>
+    <p>{{ research.processed_hour }} tareas examinadas y {{ research.completed_hour }} completadas en la última hora. {{ research.jobs.done|default:0 }} completadas acumuladas.</p>
+    <div class="research-scroll">
+      <table><caption>Últimas 24 horas registradas</caption><thead><tr><th>Hora</th><th>Tareas</th><th>Completadas</th><th>Fuentes nuevas o actualizadas</th><th>Ya cubiertas</th></tr></thead>
+      <tbody>{% for point in research.hourly reversed %}{% if point.jobs %}<tr><th>{{ point.at|date:"d/m H:i" }}</th><td>{{ point.jobs }}</td><td>{{ point.completed }}</td><td>{{ point.changed }}</td><td>{{ point.reused }}</td></tr>{% endif %}{% endfor %}</tbody></table>
+    </div>
+    <figure class="research-chart"><figcaption>Fuentes nuevas o actualizadas por hora</figcaption>
+    {% for point in research.hourly|slice:"-6:" %}<label>{{ point.at|date:"H:i" }}<progress max="{{ research.hourly_max }}" value="{{ point.changed }}"></progress><span>{{ point.changed }}</span></label>{% endfor %}
+    </figure>
+    <figure class="research-chart"><figcaption>Fuentes nuevas o actualizadas por día</figcaption>
+    {% for point in research.daily %}<label>{{ point.at|date:"d/m" }}<progress max="{{ research.daily_max }}" value="{{ point.changed }}"></progress><span>{{ point.changed }}</span></label>{% endfor %}
+    </figure>
+  </section>
+  <section class="research-card">
+    <h2>Fuentes externas</h2>
+    <div class="research-scroll"><table><caption>Resultados de la última hora</caption><thead><tr><th>Proveedor</th><th>Completadas</th><th>Sin evidencia</th><th>Fallos técnicos</th><th>Última señal</th></tr></thead>
+    <tbody>{% for name, provider in research.activity.items %}<tr><th>{{ name }}</th><td>{{ provider.ok }}</td><td>{{ provider.gaps }}</td><td>{{ provider.failures }}</td><td>{{ provider.latest }}{% for endpoint, status in provider.upstream.items %}<small>{{ endpoint }} · {{ status }}</small>{% endfor %}</td></tr>
+    {% empty %}<tr><td colspan="5">En espera de las primeras comprobaciones del ciclo nuevo.</td></tr>{% endfor %}</tbody></table></div>
+    <p>{{ research.errors }} fallos técnicos · {{ research.no_evidence }} tareas con evidencia insuficiente · {{ research.retries }} reintentos acumulados</p>
+    <details><summary>Motivos registrados</summary><ul>{% for reason, count in research.reasons.items %}<li>{{ reason }} · {{ count }}</li>{% empty %}<li>Sin motivos registrados.</li>{% endfor %}</ul></details>
+  </section>
+  <section class="research-card">
+    <h2>Actividad y fuentes recientes</h2>
+    {% for job in research.in_progress %}<p><strong>{{ job.title }}</strong> · {{ job.requirement }} · {{ job.provider }}</p>{% endfor %}
+    {% if research.last.stopped %}<p>Último límite registrado · {{ research.last.stopped }}</p>{% endif %}
+    <p>RAG · {{ research.rag_date|date:"d/m H:i"|default:"Sin índice" }} · {{ research.rag_mib }} MiB</p>
+    <p>Uso del proceso · {{ research.last.cpu_seconds|default_if_none:"—" }} s CPU · {{ research.last.process.rss_mb|default:"—" }} MiB RAM</p>
+    <p class="research-muted">La fecha de una fuente puede corresponder a su incorporación o a una reverificación.</p>
+    <ul class="research-recent">{% for work in research.recent %}<li><a href="?obra={{ work.id|urlencode }}#research-sources">{{ work.title }}</a><small>{{ work.author }} · {{ work.at|date:"d/m H:i" }}</small></li>
+    {% empty %}<li>Sin actividad registrada.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% else %}
+<p>La memoria bibliográfica está temporalmente fuera de servicio.</p>
+{% endif %}
+</div>

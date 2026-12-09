@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ conversation.titulo }} - LitMate{% endblock %}
+{% block content %}
+<main class="container py-5">
+  <h1>{{ conversation.titulo }}</h1>
+  <p><a href="{% url 'perfil' %}">Volver a mi cuenta</a> · <a href="{% url 'chatbot_page' %}">Ir al chat</a></p>
+  <form method="post" action="{% url 'reader_resume_chat' conversation.pk %}" class="mb-3">
+    {% csrf_token %}<button type="submit" class="btn btn-outline-primary">Retomar conversación</button>
+  </form>
+  {% for message in history_messages %}
+  <article class="card mb-3"><div class="card-body">
+    <strong>{% if message.rol == 'user' %}Tú{% else %}LitMate{% endif %}</strong>
+    <div style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ message.contenido }}</div>
+    {% for book in message.metadata_json.display_books %}
+      {% if book.catalogue_url %}<p class="my-2"><a href="{{ book.catalogue_url }}">{{ book.title }} · Ficha de LitMate</a></p>{% endif %}
+    {% endfor %}
+    {% if message.metadata_json.delivery_status == "failed" %}<p role="status">La respuesta no llegó a completarse. Puedes volver a consultar desde el chat.</p>{% endif %}
+  </div></article>
+  {% empty %}<p>No hay mensajes guardados.</p>{% endfor %}
+</main>
+{% endblock %}

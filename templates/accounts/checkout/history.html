@@ -1,0 +1,19 @@
+{% extends 'accounts/checkout/frame.html' %}
+{% block checkout_content %}<h1>{% if history_test %}{% if public_webpay_test %}Operaciones de prueba{% else %}Operaciones históricas de prueba{% endif %}{% else %}Historial comercial{% endif %}</h1>
+{% if history_test %}<p>Estas operaciones se hicieron en un entorno de pruebas y no generaron cobros.</p><a href="{% url 'sim_history' %}">Volver al historial comercial</a>
+{% elif historical_exists %}<a href="?registro=pruebas">Consultar operaciones de prueba</a>{% endif %}
+{% for payment in payments %}<article class="lm-panel lm-stack"><h2>{{ payment.plan.nombre|default:'Plan histórico' }}</h2>
+<p>{{ payment.fecha_pago|date:'d/m/Y H:i' }} · {{ payment.amount_label }}</p>
+{% if payment.simulated_order %}<p>{{ payment.simulated_order.get_kind_display }} · {{ payment.simulated_order.get_state_display }} · {% if not history_test %}Webpay Plus{% else %}{{ payment.simulated_order.get_method_display }}{% endif %}</p>
+<a href="{% url 'sim_receipt' payment.simulated_order.pk %}">Ver operación y comprobante</a>
+{% elif payment.metodo_pago == free_change_provider %}
+<p>Cambio a Gratuito · Sin cargo</p>
+<a href="{% url 'sim_free_receipt' payment.pk %}">Ver comprobante de cambio</a>
+{% else %}<p>{{ payment.get_estado_display }} · Registro previo</p>{% endif %}</article>
+{% empty %}<p class="lm-panel">Todavía no hay operaciones.</p>{% endfor %}
+{% if history_test and payments.has_other_pages %}<nav aria-label="Páginas del historial de prueba">
+{% if payments.has_previous %}<a href="?registro=pruebas&amp;page={{ payments.previous_page_number }}">Anterior</a>{% endif %}
+<span>Página {{ payments.number }} de {{ payments.paginator.num_pages }}</span>
+{% if payments.has_next %}<a href="?registro=pruebas&amp;page={{ payments.next_page_number }}">Siguiente</a>{% endif %}</nav>
+{% else %}{% include 'accounts/social/page_links.html' with page_obj=payments %}{% endif %}
+<a href="{% url 'sim_subscription' %}">Volver a Mi suscripción</a>{% endblock %}

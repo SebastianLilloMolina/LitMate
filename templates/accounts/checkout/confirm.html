@@ -1,0 +1,19 @@
+{% extends 'accounts/checkout/frame.html' %}
+{% block checkout_content %}
+<nav class="lm-tabs" aria-label="Etapas del checkout"><span>Resumen</span><span>Método</span><span aria-current="step">Confirmación</span></nav>
+<h1>{% if payment_session %}Estado del pedido{% else %}Confirmar suscripción{% endif %}</h1>
+<section class="lm-panel lm-stack">
+<dl class="lm-order-summary"><dt>Pedido</dt><dd>{{ order.pk }}</dd><dt>Cuenta</dt><dd>{{ user.username }}</dd>
+<dt>Plan actual</dt><dd>{% if current.es_valida %}{{ current.plan.nombre }}{% else %}Sin plan pagado activo{% endif %}</dd>
+<dt>Plan elegido</dt><dd>{{ order.plan_name }}</dd><dt>Total</dt><dd>{{ amount_label }}</dd>
+<dt>Medio de pago</dt><dd>{% if order.method == 'webpay' %}Webpay Plus{% else %}{{ order.get_method_display }}{% endif %}</dd><dt>Periodicidad</dt><dd>Mensual</dd>
+{% if payment_session %}<dt>Estado</dt><dd>{{ order.get_state_display }}</dd>{% endif %}
+<dt>Operación</dt><dd>{{ order.get_kind_display }}</dd></dl>
+{% if order.state == 'temporary_error' %}<p class="lm-notice" role="alert">El procesador simulado tuvo un error temporal. Tu plan sigue conservado. Puedes reintentar este mismo pedido.</p>{% endif %}
+{% if can_continue %}<form method="post" action="{% url 'sim_confirm' order.pk %}" data-submit-once>{% csrf_token %}
+<button class="lm-btn lm-primary" type="submit">{% if order.state == 'temporary_error' %}Reintentar el mismo pedido{% elif payment_session %}Retomar Webpay{% elif order.method == 'webpay' %}Continuar a Webpay{% else %}Confirmar contratación de prueba{% endif %}</button></form>{% endif %}
+{% if payment_session %}<form method="post" action="{% url 'sim_refresh_order' order.pk %}" data-submit-once>{% csrf_token %}
+<button class="lm-btn" type="submit">Consultar estado</button></form>{% endif %}
+<form method="post" action="{% url 'sim_cancel_order' order.pk %}">{% csrf_token %}
+<button class="lm-btn" name="confirm" value="yes" type="submit">Cancelar pedido</button></form>
+</section>{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'accounts/checkout/frame.html' %}
+{% block checkout_content %}
+<nav class="lm-tabs" aria-label="Etapas del checkout"><span aria-current="step">Resumen</span><span>Pago</span><span>Confirmación</span></nav>
+<h1>Revisar contratación</h1>
+<section class="lm-panel lm-stack"><h2>{{ plan.nombre }}</h2>
+<dl class="lm-order-summary">
+<dt>Plan actual</dt><dd>{% if current.es_valida %}{{ current.plan.nombre }}{% else %}Sin plan pagado activo{% endif %}</dd>
+<dt>Precio mensual</dt><dd>{{ plan.precio_visible }} {{ plan.moneda }}</dd>
+<dt>Total</dt><dd><strong>{{ plan.precio_visible }} {{ plan.moneda }}</strong></dd>
+<dt>Periodicidad</dt><dd>Mensual</dd><dt>Cuenta</dt><dd>{{ user.username }}</dd>
+<dt>Consultas diarias</dt><dd>{% if plan.limite_consultas_ia_diarias == 0 %}Ilimitadas según la política vigente{% else %}{{ plan.limite_consultas_ia_diarias }}{% endif %}</dd>
+<dt>Libros favoritos</dt><dd>{% if plan.limite_favoritos == 0 %}Sin límite configurado{% else %}{{ plan.limite_favoritos }}{% endif %}</dd>
+</dl>
+{% if not commercial_checkout %}<p class="lm-muted">Webpay de integración. Usa tarjetas de prueba. No se realizará ningún cobro.</p>{% endif %}
+{% if same_plan %}<p role="status">Ya tienes este plan. Puedes extenderlo un período mediante una renovación voluntaria confirmada.</p>
+{% elif public_webpay_test %}<p>Los beneficios se activan durante un mes al confirmarse la suscripción. Conservas tus libros y el consumo de hoy.</p>
+{% else %}<p>El plan se activa al confirmarse el pago. Si cambias a un plan superior, el nuevo mes empieza al confirmarse y reemplaza al período anterior sin prorrateo. Conservas tus libros y el consumo de hoy.</p>{% endif %}
+<div class="lm-actions"><a class="lm-btn lm-primary" href="{% url 'sim_methods' plan.slug %}">Continuar</a><a class="lm-btn" href="{% url 'suscripciones:planes' %}">Volver a Planes</a></div>
+</section>
+{% endblock %}

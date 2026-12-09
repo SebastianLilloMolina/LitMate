@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p><strong>{{ subject }}</strong> · {{ current_status }}{% if expires_at %} · {{ expires_at|date:"SHORT_DATETIME_FORMAT" }}{% endif %}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="submit-row"><input type="submit" value="Guardar cambio"></div>
+</form>
+{% endblock %}

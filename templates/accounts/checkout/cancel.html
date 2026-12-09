@@ -1,0 +1,24 @@
+{% extends 'accounts/checkout/frame.html' %}
+{% load tz %}
+{% block checkout_content %}<h1>{% if switch_free %}Volver a Gratuito{% elif reactivate %}Deshacer cancelación{% elif prefer_pro %}Gestionar el cambio a Lector Pro{% else %}Cancelar al vencimiento{% endif %}</h1>
+<section class="lm-panel lm-stack">
+{% if switch_free %}
+<p>Cambiarás de <strong>{{ subscription.plan.nombre }}</strong> a <strong>{{ free_plan.nombre }}</strong> inmediatamente. El cambio cuesta <strong>{{ free_plan.precio_visible }} {{ free_plan.moneda }}</strong> y termina tu período de prueba actual.</p>
+<p>Se aplicarán {{ free_plan.limite_consultas_ia_diarias }} consultas diarias y {{ free_plan.limite_favoritos }} libros guardados. Conservas tus libros, listas, reseñas, conversaciones y el consumo acumulado de hoy.</p>
+{% elif prefer_pro %}
+<p>Conservas los beneficios de {{ subscription.plan.nombre }} hasta {{ subscription.fecha_fin|timezone:'America/Santiago'|date:'d/m/Y H:i' }} (Chile). Guardar esta preferencia no cuesta nada. Cuando termine el período, se aplica Gratuito hasta que Webpay confirme un pago de Lector Pro.</p>
+{% elif reactivate %}
+<p>Anularás la cancelación de {{ subscription.plan.nombre }}. Se conserva la fecha de término y no se programan cobros.</p>
+{% else %}
+<p>Conservarás los beneficios de {{ subscription.plan.nombre }} hasta {{ subscription.fecha_fin|timezone:'America/Santiago'|date:'d/m/Y H:i' }} (Chile). Luego se aplicarán las cuotas del plan Gratuito. Tus libros, listas, reseñas y conversaciones seguirán disponibles.</p>
+{% endif %}
+{% if user.has_usable_password %}
+<form class="lm-form" method="post">{% csrf_token %}
+{% if switch_free %}<input type="hidden" name="period" value="{{ period }}">{% endif %}
+{{ form.as_p }}
+<div class="lm-actions"><button class="lm-btn lm-primary">{% if switch_free %}Confirmar cambio a Gratuito{% elif reactivate %}Confirmar reactivación{% elif prefer_pro %}Guardar preferencia{% else %}Confirmar cancelación{% endif %}</button><a class="lm-btn" href="{% url 'sim_subscription' %}">Volver</a></div></form>
+{% else %}
+<p>Para confirmar este cambio necesitas una contraseña local. Si tu correo está verificado, puedes <a href="{% url 'password_reset' %}">crear una contraseña desde Recuperación</a>. Consulta el estado de tu correo en <a href="{% url 'reader_notification_preferences' %}">Preferencias de correo</a>.</p>
+<a class="lm-btn" href="{% url 'sim_subscription' %}">Volver</a>
+{% endif %}
+</section>{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'accounts/checkout/frame.html' %}
+{% load tz %}
+{% block checkout_content %}
+{% if free_change %}
+<h1>Comprobante de cambio a Gratuito</h1>
+<section class="lm-panel lm-stack">
+<p role="status">Tu cuenta ya tiene el plan Gratuito. Sin cargo real ni validez tributaria.</p>
+<dl class="lm-order-summary">
+<dt>Referencia</dt><dd>{{ free_change.referencia_transaccion }}</dd>
+<dt>Fecha efectiva (Chile)</dt><dd>{{ free_change.fecha_pago|timezone:'America/Santiago'|date:'d/m/Y H:i:s' }}</dd>
+<dt>Cuenta</dt><dd>{{ user.get_username }}</dd>
+<dt>Plan</dt><dd>{{ free_change.plan.nombre }}</dd>
+<dt>Importe</dt><dd>{{ amount_label }}</dd>
+</dl>
+<div class="lm-actions lm-print-controls"><button class="lm-btn" type="button" data-print hidden>Imprimir o guardar PDF</button>
+<a class="lm-btn lm-primary" href="{% url 'sim_subscription' %}">Mi suscripción</a><a class="lm-btn" href="{% url 'sim_history' %}">Historial de operaciones</a></div>
+</section>
+{% else %}
+<h1>{% if commercial and order.state == 'approved' %}Comprobante de pago{% elif commercial %}Estado de la operación{% elif webpay_test_receipt %}Comprobante de Webpay de integración{% else %}Registro histórico de prueba{% endif %}</h1>
+<p role="status" class="lm-result">{% if webpay_entry.provider_status == 'LOCAL_EXPIRED' %}Pedido vencido{% else %}{{ order.get_state_display }}{% endif %}</p>
+<section class="lm-panel lm-stack">
+{% if not commercial %}<p class="lm-muted">Operación del entorno de pruebas, sin cargo ni validez tributaria.</p>{% endif %}
+<dl class="lm-order-summary"><dt>Identificador</dt><dd>{{ order.pk }}</dd><dt>Referencia</dt><dd>{{ order.payment.referencia_transaccion }}</dd>
+<dt>{% if commercial and order.activated_at %}Fecha y hora del pago{% else %}Fecha del pedido{% endif %}</dt><dd>{{ order.activated_at|default:order.created_at|timezone:'America/Santiago'|date:'d/m/Y H:i:s' }}</dd><dt>Cuenta</dt><dd>{{ order.user.get_username }}</dd>
+<dt>Plan</dt><dd>{{ order.plan_name }}</dd><dt>{% if commercial and order.state == 'approved' %}Importe pagado{% else %}Importe solicitado{% endif %}</dt><dd>{{ amount_label }}</dd>
+<dt>Método de pago</dt><dd>{% if order.method == 'webpay' %}Webpay Plus{% else %}{{ order.get_method_display }}{% endif %}</dd>
+{% if commercial and webpay_entry %}<dt>Orden Webpay</dt><dd>{{ webpay_entry.buy_order }}</dd>
+{% if webpay_entry.authorization_code %}<dt>Código de autorización</dt><dd>{{ webpay_entry.authorization_code }}</dd>{% endif %}
+{% if masked_card %}<dt>Tarjeta</dt><dd>•••• {{ masked_card }}</dd>{% endif %}{% endif %}<dt>Operación</dt><dd>{{ order.get_kind_display }}</dd>
+<dt>Estado</dt><dd>{{ order.get_state_display }}</dd>
+{% if order.activated_at %}<dt>Activación</dt><dd>{{ order.activated_at|timezone:'America/Santiago'|date:'d/m/Y H:i:s' }}</dd>
+<dt>Vencimiento</dt><dd><time data-access-until datetime="{{ order.access_until|timezone:'America/Santiago'|date:'c' }}">{{ order.access_until|timezone:'America/Santiago'|date:'d/m/Y H:i:s' }}</time></dd>{% endif %}</dl>
+{% if order.state == 'rejected' %}<p>El pago fue rechazado. Se conservó la suscripción anterior.</p>
+{% if is_order_owner and simulated_checkout_available %}<a class="lm-btn" href="{% url 'sim_checkout' order.payment.plan.slug %}">Iniciar un nuevo intento</a>{% endif %}{% endif %}
+{% if order.state == 'cancelled' %}<p>El pedido fue cancelado. Se conservó la suscripción anterior.</p>{% endif %}
+<div class="lm-actions lm-print-controls"><button class="lm-btn" type="button" data-print hidden>Imprimir o guardar PDF</button>
+{% if is_order_owner %}<a class="lm-btn lm-primary" href="{% url 'sim_subscription' %}">Mi suscripción</a><a class="lm-btn" href="{% url 'sim_history' %}">Historial de operaciones</a>{% endif %}</div>
+</section>{% endif %}{% endblock %}

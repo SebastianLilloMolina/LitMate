@@ -1,0 +1,3 @@
+{% load static %}
+{% static 'assets/img/avatar/lector-predeterminado.png' as default_avatar %}
+<img src="{% if reader_accounts_enabled and user.is_authenticated %}{% url 'reader_avatar' %}{% elif user.is_authenticated and user.perfil.imagen and user.perfil.imagen.name != 'default.jpg' %}{{ user.perfil.imagen.url }}{% else %}{{ default_avatar }}{% endif %}" alt="" class="{{ avatar_class }}" onerror="this.onerror=null;this.src='{{ default_avatar|escapejs }}';">

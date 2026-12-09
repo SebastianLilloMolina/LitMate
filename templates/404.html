@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}404 - Página no encontrada · LitMate{% endblock %}
+
+{% block content %}
+<header class="masthead error-masthead" style="background-image: url('{% static "assets/img/home-bg.jpg" %}');">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row justify-content-center text-center">
+            <div class="col-md-10 col-lg-8">
+                <span class="badge rounded-pill px-3 py-2 mb-3 shadow-sm error-badge-404">
+                    ERROR 404
+                </span>
+                <h1 class="error-heading-title">Página no encontrada</h1>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container px-4 px-lg-5 my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7 text-center">
+            <div class="card border-0 shadow-lg p-4 p-md-5 error-card">
+                <div class="feature-icon rounded-circle mb-4 mx-auto d-flex align-items-center justify-content-center shadow-sm error-icon-circle-404">
+                    <i class="iconoir-book-lock"></i>
+                </div>
+
+                <h2 class="h4 fw-bold mb-2 error-subheading-title">Como un capítulo perdido en el tiempo...</h2>
+                <p class="text-muted mb-4 error-desc">
+                    La página o libro que buscas no existe, cambió de ubicación o fue archivada. Pero no te preocupes, tu viaje literario aún continúa.
+                </p>
+
+                <!-- Atajo a búsqueda rápida -->
+                <div class="p-3 mb-4 rounded-3 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 error-search-box">
+                    <div class="d-flex align-items-center text-start">
+                        <i class="iconoir-search text-accent me-3 fa-lg"></i>
+                        <div>
+                            <div class="fw-semibold small">¿Buscas una obra en específico?</div>
+                            <div class="text-muted small">Presiona <kbd class="error-kbd">Ctrl + K</kbd> para abrir el buscador Spotlight.</div>
+                        </div>
+                    </div>
+                    <a href="{% url 'buscar_libros' %}" class="btn btn-sm btn-outline-primary px-3 text-nowrap">Explorar Catálogo</a>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{% url 'index' %}" class="btn btn-primary px-4 py-2 error-action-btn">
+                        <i class="iconoir-home me-2"></i> Volver al Inicio
+                    </a>
+                    <a href="{% url 'chatbot_page' %}" class="btn btn-outline-secondary px-4 py-2 error-action-btn">
+                        <i class="iconoir-sparks me-2"></i> Consultar al Asistente IA
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

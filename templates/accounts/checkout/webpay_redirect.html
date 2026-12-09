@@ -1,0 +1,10 @@
+{% extends 'accounts/checkout/frame.html' %}
+{% block checkout_content %}
+<h1>Webpay Plus</h1>
+<p>Completa la operación en el formulario de Transbank.</p>
+<form method="post" action="{{ payment_url }}">
+    <input type="hidden" name="token_ws" value="{{ entry.token }}">
+    <button class="lm-btn lm-primary" type="submit">Continuar a Transbank</button>
+</form>
+<a href="{% url 'sim_order' entry.order_id %}">Volver al pedido</a>
+{% endblock %}

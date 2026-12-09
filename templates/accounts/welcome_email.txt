@@ -1,0 +1,9 @@
+¡Hola, {{ name }}!
+
+Te damos la bienvenida a LitMate. Descubre libros a partir de lo que recuerdas de ellos, conversa sobre tus lecturas y guarda las que quieras retomar en tu biblioteca.
+
+Explorar LitMate: {{ origin }}/
+
+El equipo de LitMate
+
+{% if verify_url %}Confirma tu correo en las próximas 24 horas {{ verify_url }}{% endif %}

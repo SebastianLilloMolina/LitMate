@@ -1,0 +1,33 @@
+{% extends 'accounts/checkout/frame.html' %}
+{% load tz %}
+{% block checkout_content %}
+<h1>Mi suscripción</h1>
+<section class="lm-panel lm-stack">
+{% if free_after_end %}<h2>{{ usage.plan|default:'Gratuito' }}</h2>
+<p>El período de {{ subscription.plan.nombre }} terminó el {{ subscription.fecha_fin|timezone:'America/Santiago'|date:'d/m/Y H:i' }} (Chile). Tu biblioteca y tu historial siguen disponibles.{% if prefers_pro %} Dejaste indicada tu preferencia por Lector Pro. Podrás contratarlo mediante Webpay cuando esté disponible.{% endif %}</p>
+{% elif subscription %}<h2>{{ subscription.plan.nombre }}</h2>
+<dl class="lm-order-summary">
+<dt>Estado</dt><dd>{% if subscription.es_valida %}{% if not payment_verified %}Pendiente de verificación del pago{% elif subscription.fecha_cancelacion %}Cancelación programada{% else %}Activa{% endif %}{% else %}Vencida o inactiva{% endif %}</dd>
+<dt>Precio</dt><dd>{{ subscription.plan.precio_visible }} {{ subscription.plan.moneda }} / {{ subscription.plan.get_periodo_display }}</dd>
+<dt>Inicio del período</dt><dd>{{ subscription.fecha_inicio|timezone:'America/Santiago'|date:'d/m/Y H:i' }} (Chile)</dd>
+<dt>Fin del período</dt><dd>{% if subscription.fecha_fin %}{{ subscription.fecha_fin|timezone:'America/Santiago'|date:'d/m/Y H:i' }} (Chile){% else %}Sin vencimiento{% endif %}</dd>
+<dt>Consultas diarias</dt><dd>{% if subscription.plan.limite_consultas_ia_diarias == 0 %}Ilimitadas{% else %}{{ subscription.plan.limite_consultas_ia_diarias }}{% endif %}</dd>
+<dt>Libros favoritos</dt><dd>{% if subscription.plan.limite_favoritos == 0 %}Sin límite configurado{% else %}{{ subscription.plan.limite_favoritos }}{% endif %}</dd>
+{% if subscription.plan.precio %}<dt>Renovación</dt><dd>{% if prefers_pro %}Preferencia por Pro al vencer. Requiere confirmación de pago.{% elif subscription.fecha_cancelacion %}Cambio a Gratuito al vencer{% elif simulated_checkout_available %}Puedes renovar desde Planes{% else %}La contratación y la renovación en línea están cerradas{% endif %}</dd>{% endif %}
+{% if active_order %}<dt>Medio de la operación</dt><dd>{% if active_order.payment.metodo_pago == 'webpay-plus' %}Webpay Plus{% elif active_order.payment.metodo_pago == 'webpay-integration' %}Webpay Plus de integración · sin cobro{% else %}Registro histórico de prueba{% endif %}</dd>{% endif %}
+</dl>
+{% else %}<p>Elige un plan para comenzar.</p>{% endif %}
+{% include 'accounts/usage.html' %}
+{% if pending_orders %}<section class="lm-stack"><h2>Pedidos pendientes</h2>
+<ul>{% for item in pending_orders %}<li><a href="{% url 'sim_order' item.pk %}">{{ item.plan_name }} · {{ item.created_at|date:'d/m/Y H:i' }}</a></li>{% endfor %}</ul>
+</section>{% endif %}
+{% if can_cancel or can_reactivate or can_switch_free or can_schedule_pro or active_order %}<div class="lm-actions">
+{% if can_switch_free %}<a class="lm-btn" href="{% url 'sim_switch_free' %}">Volver a Gratuito ahora</a>{% endif %}
+{% if can_schedule_pro %}<a class="lm-btn" href="{% url 'schedule_pro' %}">Gestionar cambio a Lector Pro</a>{% endif %}
+{% if can_cancel %}<a class="lm-btn" href="{% url 'sim_cancel_subscription' %}">Cancelar al vencimiento</a>{% endif %}
+{% if can_reactivate %}<a class="lm-btn" href="{% url 'sim_reactivate_subscription' %}">Deshacer cancelación</a>{% endif %}
+{% if active_order %}<a class="lm-btn" href="{% url 'sim_receipt' active_order.pk %}">Consultar comprobante</a>{% endif %}
+</div>{% endif %}
+<div class="lm-actions"><a class="lm-btn lm-primary" href="{% url 'suscripciones:planes' %}">Ver planes</a>
+<a class="lm-btn" href="{% url 'sim_history' %}">Historial de operaciones</a><a class="lm-btn" href="{% url 'perfil' %}">Mi cuenta</a></div>
+</section>{% endblock %}

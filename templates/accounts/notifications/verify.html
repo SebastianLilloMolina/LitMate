@@ -1,0 +1,10 @@
+{% extends 'accounts/social/frame.html' %}
+{% block social_content %}
+<div class="lm-narrow lm-stack"><h1>Verifica tu correo</h1>
+<section class="lm-panel lm-stack">
+{% if valid %}<p>Confirma esta dirección para recibir los avisos de tu cuenta LitMate.</p>
+<form method="post">{% csrf_token %}<button class="lm-btn lm-primary">Confirmar correo</button></form>
+{% else %}<p>El enlace ya se utilizó, venció o dejó de ser válido. Puedes solicitar otro desde tu cuenta.</p>
+<a href="{% url 'reader_notification_preferences' %}">Abrir preferencias de correo</a>{% endif %}
+</section></div>
+{% endblock %}

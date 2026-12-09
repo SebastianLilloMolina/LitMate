@@ -1,0 +1,2 @@
+-r requirements-production.txt
+gunicorn==27.0.1

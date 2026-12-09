@@ -1,0 +1,41 @@
+services:
+  searxng:
+    image: docker.io/searxng/searxng@sha256:ddd642cae6eac75412938fd846ddbf440a2df029cfeae8a562b8b205f4e35e25
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${LITMATE_SEARXNG_HOST_PORT:-8080}:8080"
+    environment:
+      SEARXNG_BASE_URL: "http://127.0.0.1:8080/"
+      GRANIAN_HOST: "127.0.0.1"
+      GRANIAN_PORT: "8081"
+      SEARXNG_SECRET: "${LITMATE_SEARCH_SECRET:?Ejecuta python iniciar_buscador.py}"
+    volumes:
+      - ./searxng:/etc/searxng:rw
+      # Compatibility fix scoped to the pinned engine; no image-wide update.
+      - ./searxng/engines/openlibrary.py:/usr/local/searxng/searx/engines/litmate_openlibrary.py:ro
+      - litmate_search_cache:/var/cache/searxng:rw
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import Request,urlopen; urlopen(Request('http://127.0.0.1:8081/healthz',headers={'X-Real-IP':'127.0.0.1'}),timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+  searxng-proxy:
+    image: nginx:stable-alpine@sha256:8eb2b5540eae779603cc3db84b3986a15ecb5308b54303146eee9837c137b51a
+    restart: unless-stopped
+    network_mode: service:searxng
+    depends_on:
+      searxng:
+        condition: service_healthy
+        restart: true
+    volumes:
+      - ./searxng/nginx-local.conf:/etc/nginx/conf.d/default.conf:ro
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+
+volumes:
+  litmate_search_cache:

@@ -1,0 +1,52 @@
+{% extends 'admin/base_site.html' %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/knowledge-research.css' %}">{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'js/knowledge-research.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="research" data-research-panel="{% url 'operations:knowledge_activity' %}">
+  <div class="research-header">
+    <div><a href="{% url 'operations:operations_status' %}">Estado operativo</a>
+      <p>Cola de investigación, cobertura y evidencia bibliográfica.</p></div>
+    <form method="post" class="research-actions">{% csrf_token %}
+      <button type="submit" name="action" value="resume">Reanudar</button>
+      <button type="submit" name="action" value="pause">Pausar</button>
+      <button type="submit" name="action" value="retry">Reintentar fallos transitorios</button>
+    </form>
+  </div>
+  {% include 'admin/knowledge_activity.html' %}
+  {% if research.available %}
+  <section class="research-card" aria-labelledby="research-config">
+    <h2 id="research-config">Configuración</h2>
+    <p>El investigador revisa el estado del chat antes de iniciar cada tarea.</p>
+    <form method="post" class="research-form">{% csrf_token %}<input type="hidden" name="action" value="configure">
+      <label>Prioridad
+        <select name="focus">
+          <option value="all"{% if research.control.focus == 'all' %} selected{% endif %}>Equilibrada</option>
+          <option value="summary"{% if research.control.focus == 'summary' %} selected{% endif %}>Argumentos</option>
+          <option value="characters"{% if research.control.focus == 'characters' %} selected{% endif %}>Personajes</option>
+          <option value="metadata"{% if research.control.focus == 'metadata' %} selected{% endif %}>Datos bibliográficos</option>
+        </select>
+      </label>
+      <label>Tareas por ciclo <input type="number" name="max_jobs" value="{{ research.control.max_jobs }}" min="1" max="6" required></label>
+      <label>Segundos por ciclo <input type="number" name="max_seconds" value="{{ research.control.max_seconds }}" min="10" max="45" required></label>
+      <label>Disco libre mínimo (GiB) <input type="number" name="min_free_gb" value="{{ research.control.min_free_gb }}" min="3" max="50" required></label>
+      <label>RAM máxima (MiB) <input type="number" name="max_rss_mb" value="{{ research.control.max_rss_mb }}" min="128" max="300" required></label>
+      <button type="submit">Guardar configuración</button>
+    </form>
+    <form method="post" class="research-form">{% csrf_token %}<input type="hidden" name="action" value="prioritize">
+      <label>Identificador de obra <input name="work_id" maxlength="32" value="{{ work_id }}" required></label>
+      <label>Dato <select name="requirement"><option value="summary">Trama</option><option value="characters">Personajes</option><option value="metadata">Ficha bibliográfica</option></select></label>
+      <button type="submit">Priorizar obra</button>
+    </form>
+  </section>
+  <section class="research-card" id="research-sources">
+    <h2>Consultar fuentes</h2>
+    <form method="get" class="research-form"><label>Identificador de obra <input name="obra" value="{{ work_id }}" maxlength="32" required></label><button type="submit">Buscar fuentes</button></form>
+    {% if work_id %}
+    <ul>{% for source in sources %}<li><a href="{{ source.url }}" rel="noreferrer">{{ source.title }}</a> · {{ source.provider }} · {{ source.license }}</li>
+    {% empty %}<li>Sin fuentes vigentes para ese identificador.</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

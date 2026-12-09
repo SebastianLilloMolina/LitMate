@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Asistente IA - LitMate{% endblock %}
+
+{% block content %}
+<header class="masthead lm-chat-masthead" style="background-image: url('{% static "assets/img/chatbot.jpg" %}'); background-position: center 25%;">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="page-heading">
+                    <h1>Asistente con IA</h1>
+                    <span class="subheading">Tu compañero literario personal</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container my-5 lm-chat-shell">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div id="chat-container">
+
+                <div id="chat-character-page">
+                    <img src="{% static 'assets/img/avatar/cuerpo.jpg' %}" alt="Asistente de LitMate">
+                </div>
+
+                <div id="chat-main-page">
+                    <header class="lm-chat-toolbar lm-chat-heading" aria-label="Cabecera de conversación">
+                        <a class="lm-chat-back" href="{% url 'index' %}" aria-label="Volver a inicio"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+                        <img id="chat-heading-avatar" class="lm-chat-heading-avatar" src="{% static 'assets/img/avatar/icon.jpg' %}" alt="" width="48" height="48">
+                        <div class="lm-chat-heading-identity"><strong>LitMate</strong><span>Asistente literaria IA</span></div>
+                        <details class="lm-chat-menu">
+                            <summary aria-label="Opciones de conversación"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></summary>
+                            <div class="lm-chat-menu-actions">
+                                {% block conversation_links %}{% endblock %}
+                                <button id="clear-chat-btn" type="button" disabled>Borrar conversación</button>
+                            </div>
+                        </details>
+                    </header>
+                    <p id="chat-restore-status" role="status" class="lm-chat-restore">Recuperando conversación…</p>
+                    <div id="chat-body-page" tabindex="0" role="log" aria-label="Conversación con LitMate">
+                        <div class="chat-message bot">
+                            <p>¡Hola! Soy LitMate. Cuéntame qué te apetece leer, pregúntame por un libro o comparte un pasaje: podemos descubrir historias y conversar sobre sus ideas, autores y personajes.</p>
+                        </div>
+                    </div>
+
+                    <div class="lm-chat-latest-slot"><button type="button" id="chat-latest" class="lm-chat-latest btn btn-sm btn-outline-primary" hidden>Ir al último mensaje</button></div>
+                    <div id="chat-footer-page">
+                        {% block conversation_status %}{% endblock %}
+                        <form id="chat-form" onsubmit="event.preventDefault();">
+                            {% csrf_token %}
+                            <input type="text" id="chat-input" placeholder="Pregúntame sobre un libro..." autocomplete="off" maxlength="6000">
+
+                            <!-- Control de Voz con Deslizador de Volumen Flotante -->
+                            <div class="tts-volume-wrapper" style="margin-right: 6px;">
+                                <div class="tts-volume-popup">
+                                    <span class="tts-volume-value" id="tts-volume-label">100%</span>
+                                    <input type="range" id="tts-volume-slider" min="0" max="1" step="0.05" value="1">
+                                </div>
+                                <button type="button" id="tts-toggle-btn" class="mic-btn" title="Silenciar / Activar voz" style="background-color: #3b2818;" aria-label="Silenciar o activar voz">
+                                    <i class="fa-solid fa-volume-high" id="tts-icon"></i>
+                                </button>
+                            </div>
+
+                            <button type="button" id="mic-btn" class="mic-btn" aria-label="Habla con tu voz">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+                            <button type="submit" id="send-btn" aria-label="Enviar">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<dialog id="clear-chat-dialog" class="lm-clear-dialog" aria-labelledby="clear-chat-title" aria-describedby="clear-chat-warning">
+    <h2 id="clear-chat-title">¿Borrar esta conversación?</h2>
+    <p id="clear-chat-warning">Se eliminarán los mensajes de esta conversación y su contexto. No podrás recuperarlos desde LitMate. Tu cuota utilizada se conserva.</p>
+    <p id="clear-chat-error" role="alert"></p>
+    <div class="lm-dialog-actions"><button type="button" id="cancel-clear-chat" autofocus>Conservar conversación</button><button type="button" id="confirm-clear-chat" class="lm-delete">Borrar definitivamente</button></div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/chatbot.js' %}?v=chat-cierre-voz"></script>
+{% endblock %}

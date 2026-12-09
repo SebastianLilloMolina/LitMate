@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "purpose": "Alias editoriales revisados para enlazar consultas en español con originales autorizados. Sólo metadatos; no contiene texto de las obras.",
+  "license": "CC0-1.0 (redacción factual original de LitMate; los títulos y nombres no son objeto de derechos de autor)",
+  "reviewed_on": "2026-10-27",
+  "aliases": [
+    {
+      "title": "Frankenstein",
+      "author": "Mary Wollstonecraft Shelley",
+      "aliases": [
+        {
+          "title": "Frankenstein; or, The modern Prometheus",
+          "source_url": "https://www.gutenberg.org/ebooks/84",
+          "evidence": "Project Gutenberg cataloga Frankenstein de Mary Wollstonecraft Shelley como Frankenstein; or, The modern Prometheus."
+        }
+      ]
+    },
+    {
+      "title": "La metamorfosis",
+      "author": "Franz Kafka",
+      "aliases": [
+        {
+          "title": "Die Verwandlung",
+          "source_url": "https://www.cervantes.es/imagenes/File/biblioteca/coleccion_local_catalogo_praga.pdf#page=28",
+          "evidence": "La biblioteca del Instituto Cervantes de Praga registra La metamorfosis, de Franz Kafka, con el título original Die Verwandlung."
+        }
+      ]
+    },
+    {
+      "title": "Pride and Prejudice",
+      "author": "Jane Austen",
+      "aliases": [
+        {
+          "title": "Orgullo y prejuicio",
+          "author": "Jane Austen",
+          "source_url": "https://openlibrary.org/works/OL19651512W",
+          "evidence": "Open Library registra la obra «Pride and Prejudice» de Jane Austen con el título en español «Orgullo y prejuicio» en el registro OL19651512W."
+        }
+      ]
+    },
+    {
+      "title": "Alice's Adventures in Wonderland",
+      "author": "Lewis Carroll",
+      "aliases": [
+        {
+          "title": "Alicia en el país de las maravillas",
+          "author": "Lewis Carroll",
+          "source_url": "https://openlibrary.org/works/OL24531607W",
+          "evidence": "Open Library registra la obra «Alice's Adventures in Wonderland» de Lewis Carroll con el título en español «Alicia en el país de las maravillas» en el registro OL24531607W."
+        }
+      ]
+    },
+    {
+      "title": "The Adventures of Sherlock Holmes",
+      "author": "Arthur Conan Doyle",
+      "aliases": [
+        {
+          "title": "Las aventuras de Sherlock Holmes",
+          "author": "Arthur Conan Doyle",
+          "source_url": "https://openlibrary.org/works/OL24148559W",
+          "evidence": "Open Library registra la obra «The Adventures of Sherlock Holmes» de Arthur Conan Doyle con el título en español «Las aventuras de Sherlock Holmes» en el registro OL24148559W."
+        }
+      ]
+    },
+    {
+      "title": "The Adventures of Tom Sawyer, Complete",
+      "author": "Mark Twain",
+      "aliases": [
+        {
+          "title": "Las aventuras de Tom Sawyer",
+          "author": "Mark Twain",
+          "source_url": "https://openlibrary.org/works/OL34756502W",
+          "evidence": "Open Library registra la obra «The Adventures of Tom Sawyer, Complete» de Mark Twain con el título en español «Las aventuras de Tom Sawyer» en el registro OL34756502W."
+        }
+      ]
+    },
+    {
+      "title": "The Picture of Dorian Gray",
+      "author": "Oscar Wilde",
+      "aliases": [
+        {
+          "title": "El retrato de Dorian Gray",
+          "author": "Oscar Wilde",
+          "source_url": "https://openlibrary.org/works/OL17783251W",
+          "evidence": "Open Library registra la obra «The Picture of Dorian Gray» de Oscar Wilde con el título en español «El retrato de Dorian Gray» en el registro OL17783251W."
+        }
+      ]
+    },
+    {
+      "title": "The Republic",
+      "author": "Plato",
+      "aliases": [
+        {
+          "title": "La República",
+          "author": "Plato",
+          "source_url": "https://openlibrary.org/works/OL38044568W",
+          "evidence": "Open Library registra la obra «The Republic» de Plato con el título en español «La República de Platón» en el registro OL38044568W."
+        }
+      ]
+    },
+    {
+      "title": "Treasure Island",
+      "author": "Robert Louis Stevenson",
+      "aliases": [
+        {
+          "title": "La isla del tesoro",
+          "author": "Robert Louis Stevenson",
+          "source_url": "https://openlibrary.org/works/OL26384450W",
+          "evidence": "Open Library registra la obra «Treasure Island» de Robert Louis Stevenson con el título en español «La isla del tesoro» en el registro OL26384450W."
+        }
+      ]
+    },
+    {"title": "Structure and Interpretation of Computer Programs", "author": "Harold Abelson y Gerald Jay Sussman", "aliases": [{"title": "SICP", "source_url": "https://ocw.mit.edu/courses/6-001-structure-and-interpretation-of-computer-programs-spring-2005/pages/readings/", "evidence": "MIT OpenCourseWare identifica Structure and Interpretation of Computer Programs (SICP), de Harold Abelson y Gerald Jay Sussman con Julie Sussman."}]},
+    {"title": "Curso intensivo de Python, 2ª edición", "author": "Eric Matthes", "aliases": [{"title": "Python Crash Course, 3rd Edition", "source_url": "https://anayamultimedia.es/primer_capitulo/curso-intensivo-de-python-tercera-edicion.pdf#page=8", "evidence": "Curso intensivo de Python, 2ª edición y Python Crash Course, 3rd Edition son ediciones de la misma obra de Eric Matthes. La tercera edición española identifica el sitio del original."}]},
+    {"title": "La divina comedia", "author": "Dante Alighieri", "aliases": [{"title": "Divina commedia", "source_url": "https://www.treccani.it/enciclopedia/divina-commedia/", "evidence": "La divina comedia de Dante Alighieri se titula Divina commedia en italiano."}, {"title": "Divina comedia", "source_url": "https://www.treccani.it/enciclopedia/divina-commedia/", "evidence": "La divina comedia de Dante Alighieri, citada también como Divina comedia en español."}]},
+    {"title": "At the Mountains of Madness", "author": "H. P. Lovecraft", "aliases": [{"title": "En las montañas de la locura", "source_url": "https://openlibrary.org/books/OL13191867M/En_las_monta%C3%B1as_de_la_locura", "evidence": "Open Library vincula En las montañas de la locura con At the Mountains of Madness, obra de H. P. Lovecraft."}]},
+    {"title": "The Dunwich Horror", "author": "H. P. Lovecraft", "aliases": [{"title": "El horror de Dunwich", "source_url": "https://ttrantor.org/C_VolPag.asp?titulo_volumen=El+ciclo+de+Dunwich&volumen=8489746923", "evidence": "El índice de El ciclo de Dunwich registra El horror de Dunwich como traducción del cuento The Dunwich Horror de H. P. Lovecraft."}]}
+  ]
+}

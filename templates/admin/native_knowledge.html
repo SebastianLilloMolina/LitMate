@@ -1,0 +1,47 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/knowledge-research.css' %}">{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'js/knowledge-research.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="research" data-research-panel="{% url 'operations:knowledge_activity' %}">
+    <div class="research-header">
+        <p><a href="{% url 'operations:index' %}">Administración</a> · MySQL</p>
+        <form method="post" class="research-actions">{% csrf_token %}
+            <button name="action" value="resume">Reanudar</button>
+            <button name="action" value="pause">Pausar</button>
+            <button name="action" value="retry">Reintentar fallos transitorios</button>
+        </form>
+    </div>
+    {% include "admin/native_knowledge_activity.html" %}
+    {% if research.available %}
+    <section class="research-card" aria-labelledby="research-config">
+        <h2 id="research-config">Configuración</h2>
+        <form method="post" class="research-form">{% csrf_token %}
+            <label>Prioridad
+                <select name="focus">
+                    <option value="">Alternar por tipo</option>
+                    <option value="summary" {% if research.focus == 'summary' %}selected{% endif %}>Tramas</option>
+                    <option value="publication" {% if research.focus == 'publication' %}selected{% endif %}>Años de publicación</option>
+                </select>
+            </label>
+            <label>Intervalo mínimo entre consultas (segundos)
+                <input type="number" name="interval_seconds" min="15" max="300" value="{{ research.interval }}" required>
+            </label>
+            <button name="action" value="configure">Guardar configuración</button>
+        </form>
+    </section>
+    <section class="research-card" id="research-sources">
+        <h2>Consultar evidencias</h2>
+        <form method="get" class="research-form">
+            <label>Identificador de obra <input name="obra" value="{{ work_id }}" maxlength="32" required></label>
+            <button>Buscar fuentes</button>
+        </form>
+        {% if work_id %}
+        <ul>{% for source in sources %}
+            <li><a href="{{ source.url }}" rel="noreferrer">{{ source.title }}</a> · {{ source.provider }} · {{ source.license }}</li>
+        {% empty %}<li>La obra todavía no tiene nuevas fuentes comprobadas.</li>{% endfor %}</ul>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

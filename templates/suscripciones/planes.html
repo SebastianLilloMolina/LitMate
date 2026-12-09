@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Planes de Suscripción - LitMate{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<header class="masthead" style="background-image: url('{% static "assets/img/libreria.jpg" %}'); background-position: center 30%;">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="page-heading">
+                    <h1>Planes LitMate</h1>
+                    <span class="subheading">Encuentra el plan perfecto para potenciar tu pasión por la lectura</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<div class="container px-4 px-lg-5 mb-5">
+    
+    <div class="row justify-content-center text-center mb-5 mt-4">
+        <div class="col-lg-7">
+            <h2 class="fw-bold plan-hero-title">Elige la experiencia que mejor se adapte a ti</h2>
+            <p class="text-muted plan-hero-desc">{% if reader_accounts_enabled %}Compara los planes y sus consultas diarias. El plan gratuito no requiere tarjeta.{% else %}Accede a recomendaciones ilimitadas, búsqueda inteligente y la mejor tecnología de IA para tus libros.{% endif %}</p>
+            <hr class="my-4 mx-auto plan-hero-divider">
+        </div>
+    </div>
+
+    <div class="row gx-4 gx-lg-5 justify-content-center">
+        {% for plan in planes %}
+        <div class="col-md-6 col-lg-4 mb-4" id="plan-{{ plan.slug }}">
+            <div class="card h-100 border-0 position-relative plan-card">
+                
+                {% if plan.slug == 'lector-pro' %}
+                <div class="position-absolute top-0 end-0 m-3">
+                    <span class="badge rounded-pill px-3 py-2 plan-badge-recommended">
+                        <i class="iconoir-crown me-1"></i> RECOMENDADO
+                    </span>
+                </div>
+                {% endif %}
+
+                <div class="card-body p-4 text-center d-flex flex-column">
+                    <div class="feature-icon rounded-circle mb-3 mx-auto d-flex align-items-center justify-content-center plan-feature-icon">
+                        {% if plan.slug == 'gratis' %}
+                            <i class="iconoir-open-book fa-lg"></i>
+                        {% elif plan.slug == 'lector-pro' %}
+                            <i class="iconoir-sparks fa-lg"></i>
+                        {% else %}
+                            <i class="iconoir-crown fa-lg"></i>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="h5 fw-bold mt-2">{{ plan.nombre }}</h3>
+                    <p class="text-muted small">{% if not reader_accounts_enabled %}{{ plan.descripcion|default:"Acceso al catálogo literario." }}{% elif plan.precio == 0 %}Asistente literario y biblioteca personal.{% elif plan.slug == 'lector-pro' %}Más consultas diarias y espacio para libros guardados.{% else %}Consultas y libros guardados sin un límite configurado.{% endif %}</p>
+
+                    <div class="my-3 py-2">
+                        <span class="fw-bold plan-price-value">{{ plan.precio_visible }}</span>
+                        <span class="text-muted small">{{ plan.moneda }} / {{ plan.periodo }}</span>
+                    </div>
+
+                    <hr class="my-3 mx-auto plan-price-divider">
+
+                    <ul class="list-unstyled text-start mb-4 small px-2">
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="iconoir-check me-2 mt-1 plan-check-icon"></i>
+                            <span>
+                                {% if plan.limite_consultas_ia_diarias == 0 %}
+                                    <strong>Consultas IA Ilimitadas</strong>
+                                {% else %}
+                                    <strong>{{ plan.limite_consultas_ia_diarias }}</strong> consultas diarias al Chatbot
+                                {% endif %}
+                            </span>
+                        </li>
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="iconoir-check me-2 mt-1 plan-check-icon"></i>
+                            <span>
+                                {% if plan.limite_favoritos == 0 %}
+                                    <strong>Libros favoritos ilimitados</strong>
+                                {% else %}
+                                    Hasta <strong>{{ plan.limite_favoritos }}</strong> libros guardados
+                                {% endif %}
+                            </span>
+                        </li>
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="iconoir-check me-2 mt-1 plan-check-icon"></i>
+                            <span>Acceso al asistente literario</span>
+                        </li>
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="iconoir-check me-2 mt-1 plan-check-icon"></i>
+                            <span>Búsqueda y enlaces a librerías</span>
+                        </li>
+                    </ul>
+
+                    <div class="mt-auto pt-3">
+                        {% if reader_accounts_enabled %}
+                        <p class="small text-muted">Chat, favoritos y listas privadas disponibles.</p>
+                        {% endif %}
+                        {% if reader_accounts_enabled and user.is_authenticated %}
+                            {% if free_after_end and plan.precio == 0 %}
+                                <a class="btn btn-outline-primary w-100" href="{% url 'sim_subscription' %}" aria-current="true">Plan actual</a>
+                            {% elif suscripcion_actual.es_valida and suscripcion_actual.plan_id == plan.id %}
+                                {% if paid_verification_pending %}<button class="btn btn-outline-secondary w-100" disabled>Pago pendiente de verificación</button>{% else %}
+                                <a class="btn btn-outline-primary w-100" href="{% url 'sim_subscription' %}" aria-current="true">{% if plan.precio == 0 %}Plan actual{% else %}Plan actual · Administrar suscripción{% endif %}</a>
+                                {% endif %}
+                            {% elif plan.precio == 0 %}
+                                {% if suscripcion_actual.es_valida and suscripcion_actual.plan.precio > 0 %}
+                                {% if can_switch_free %}
+                                <a class="btn btn-primary w-100" href="{% url 'sim_switch_free' %}">Volver a Gratuito</a>
+                                {% else %}
+                                <a class="btn btn-outline-primary w-100" href="{% url 'sim_subscription' %}">Gestionar cambio a Gratuito</a>
+                                {% endif %}
+                                {% else %}
+                                <form method="post" action="{% url 'reader_activate_free' %}">
+                                    {% csrf_token %}<input type="hidden" name="plan" value="{{ plan.slug }}">
+                                    <button type="submit" class="btn btn-primary w-100">Activar gratis sin tarjeta</button>
+                                </form>
+                                {% endif %}
+                            {% else %}
+                                {% if paid_verification_pending %}
+                                <a class="btn btn-outline-primary w-100" href="{% url 'sim_subscription' %}">Revisar suscripción activa</a>
+                                {% elif suscripcion_actual.es_valida and suscripcion_actual.plan.precio > plan.precio and plan.slug == 'lector-pro' and not suscripcion_actual.auto_renovar and suscripcion_actual.fecha_fin %}
+                                <a class="btn btn-primary w-100" href="{% url 'schedule_pro' %}">Gestionar cambio a Lector Pro</a>
+                                {% elif public_webpay_test and trial_restricted %}
+                                <a class="btn btn-outline-primary w-100" href="{% url 'sim_subscription' %}">Gestionar suscripción activa</a>
+                                {% elif public_webpay_test and simulated_checkout_available %}
+                                <a class="btn btn-primary w-100" href="{% url 'sim_checkout' plan.slug %}">Contratar {{ plan.nombre }}</a>
+                                {% elif simulated_checkout_available %}
+                                <a class="btn btn-primary w-100" href="{% url 'sim_checkout' plan.slug %}">{% if suscripcion_actual.es_valida and suscripcion_actual.plan.precio > 0 %}Cambiar a{% else %}Elegir{% endif %} {{ plan.nombre }}</a>
+                                {% else %}
+                                <p class="small text-muted">Contratación con Webpay temporalmente no disponible.</p>
+                                {% endif %}
+                            {% endif %}
+                        {% else %}
+                        {% if user.is_authenticated %}
+                            {% if suscripcion_actual and suscripcion_actual.plan.id == plan.id and suscripcion_actual.es_valida %}
+                                <button class="btn btn-outline-secondary w-100 disabled" disabled>
+                                    <i class="iconoir-check-circle me-1"></i> Plan Actual
+                                </button>
+                            {% else %}
+                                <a href="{% url 'suscripciones:checkout' plan.slug %}" class="btn {% if plan.acceso_ia_avanzada %}btn-primary{% else %}btn-outline-primary{% endif %} w-100 fw-semibold">
+                                    {% if plan.precio == 0 %}Activar Gratis{% else %}Elegir Plan{% endif %}
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            {% if reader_accounts_enabled and plan.precio > 0 and not simulated_checkout_available %}
+                                <p class="small text-muted">Contratación con Webpay temporalmente no disponible.</p>
+                            {% else %}
+                                <a href="{% if simulated_checkout_available and plan.precio > 0 %}{% url 'sim_checkout' plan.slug %}{% elif reader_accounts_enabled %}{% url 'login' %}?next={% url 'suscripciones:planes' %}{% else %}{% url 'login' %}?next={% url 'suscripciones:checkout' plan.slug %}{% endif %}" class="btn btn-outline-primary w-100 fw-semibold">
+                                    {% if public_webpay_test and plan.precio > 0 %}Iniciar sesión para probar{% else %}Iniciar sesión para elegir{% endif %}
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">Pronto estarán disponibles los planes de suscripción.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

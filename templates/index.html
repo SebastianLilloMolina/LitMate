@@ -1,0 +1,803 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inicio - LitMate{% endblock %}
+
+{% block content %}
+<!-- Masthead Limpio -->
+<header class="masthead" style="background-image: url('{% static "assets/img/home-bg.jpg" %}')">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="site-heading">
+                    <h1>LitMate</h1>
+                    <span class="subheading">Tu compañero literario inteligente</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- SECCIÓN 1: CARRUSEL 3D COVERFLOW DE PORTADAS (RECOMENDACIONES & AFILIADOS) -->
+<section class="coverflow-section">
+    <div class="container px-4 px-lg-5">
+        
+        <div class="text-center mb-4">
+            <h2 class="coverflow-heading mb-2">Lecturas Recomendadas</h2>
+            <p class="coverflow-subheading mb-0">Explora las portadas, lee fragmentos de muestra y adquiere tu edición en nuestras librerías asociadas</p>
+        </div>
+
+        <!-- Escenario 3D Coverflow -->
+        <div class="coverflow-stage-wrapper">
+            
+            <!-- Botón Anterior -->
+            <button class="coverflow-btn coverflow-btn-prev" id="coverflowPrevBtn" aria-label="Libro anterior">
+                <i class="iconoir-arrow-left"></i>
+            </button>
+
+            <!-- Contenedor de Tarjetas 3D (Solo Portadas) -->
+            <div class="coverflow-stage" id="coverflowStage">
+                {% for libro in libros_destacados %}
+                <div class="coverflow-item"
+                     data-index="{{ forloop.counter0 }}"
+                     data-id="{{ libro.id }}"
+                     data-titulo="{{ libro.titulo }}"
+                     data-autor="{{ libro.autor }}"
+                     data-genero="{{ libro.genero }}"
+                     data-editorial="{{ libro.editorial }}"
+                     data-ano="{{ libro.ano }}"
+                     data-paginas="{{ libro.paginas }}"
+                     data-rating="{{ libro.rating }}"
+                     data-precio="{{ libro.precio_desde }}"
+                     data-portada="{{ libro.portada }}"
+                     data-sinopsis="{{ libro.sinopsis }}"
+                     data-demo="{{ libro.demo_texto }}"
+                     data-partner="{{ libro.partner_badge }}"
+                     data-google-id="{{ libro.google_id }}"
+                     data-isbn="{{ libro.isbn }}">
+                    <img src="{{ libro.portada }}" alt="Portada de {{ libro.titulo }}" loading="lazy" onerror="this.onerror=null; this.src='https://covers.openlibrary.org/b/id/8231856-L.jpg';" />
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Botón Siguiente -->
+            <button class="coverflow-btn coverflow-btn-next" id="coverflowNextBtn" aria-label="Siguiente libro">
+                <i class="iconoir-arrow-right"></i>
+            </button>
+
+        </div>
+
+        <!-- Información del Libro Activo en el Centro -->
+        <div class="coverflow-active-info">
+            <h3 class="coverflow-active-title" id="coverflowActiveTitle">Título del Libro</h3>
+            <p class="coverflow-active-author" id="coverflowActiveAuthor">Autor del Libro</p>
+            <div class="coverflow-active-actions">
+                <span class="coverflow-rating-badge" id="coverflowActiveRating">
+                    <i class="iconoir-star-solid text-warning me-1"></i> 4.9★
+                </span>
+                <span class="coverflow-price-badge" id="coverflowActivePrice">
+                    Desde $14.990 CLP
+                </span>
+                <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" id="coverflowOpenModalBtn">
+                    <i class="iconoir-open-book me-1"></i> Ver Demo & Precios
+                </button>
+            </div>
+        </div>
+
+        <!-- Indicadores de Puntos -->
+        <div class="coverflow-dots" id="coverflowDots"></div>
+
+    </div>
+</section>
+
+<!-- SECCIÓN 2: PILARES DE LITMATE (ICONOS CORREGIDOS EN CÍRCULOS PERFECTOS) -->
+<div class="container px-4 px-lg-5 my-5 py-4">
+    
+    <div class="row justify-content-center text-center mb-5">
+        <div class="col-lg-7">
+            <h2 class="fw-bold plan-hero-title">Bienvenido a la nueva era de la lectura</h2>
+            <p class="text-muted plan-hero-desc">LitMate combina la inmensidad del catálogo literario mundial con inteligencia artificial para ofrecerte una experiencia única.</p>
+            <hr class="my-4 mx-auto plan-hero-divider">
+        </div>
+    </div>
+
+    <div class="row gx-4 gx-lg-5">
+        
+        <!-- Tarjeta 1: Explora Libros -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 p-4 text-center">
+                <div class="feature-icon mb-3 mx-auto">
+                    <i class="iconoir-search"></i>
+                </div>
+                <h3 class="h5 fw-bold mt-2">Explora Libros</h3>
+                <p class="text-muted small">Accede a una biblioteca conectada con Google Books. Filtra por género, busca por recuerdos de trama y compara precios de librerías asociadas.</p>
+                <div class="mt-auto pt-3">
+                    <a class="btn btn-outline-primary rounded-pill px-4 w-100" href="{% url 'buscar_libros' %}">Buscar ahora</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta 2: Asistente IA -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 p-4 text-center">
+                <div class="feature-icon mb-3 mx-auto">
+                    <i class="iconoir-sparks"></i>
+                </div>
+                <h3 class="h5 fw-bold mt-2">Asistente IA</h3>
+                <p class="text-muted small">¿Recuerdas solo fragmentos de una historia? Conversa con nuestro chatbot literario para encontrar ese título y obtener recomendaciones exactas.</p>
+                <div class="mt-auto pt-3">
+                    <a class="btn btn-outline-primary rounded-pill px-4 w-100" href="{% url 'chatbot_page' %}">Probar Chatbot</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta 3: Novedades & Artículos -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 p-4 text-center">
+                <div class="feature-icon mb-3 mx-auto">
+                    <i class="iconoir-journal"></i>
+                </div>
+                <h3 class="h5 fw-bold mt-2">Novedades</h3>
+                <p class="text-muted small">Descubre publicaciones sobre el impacto de la inteligencia artificial en la literatura y mantente al día con las últimas noticias culturales.</p>
+                <div class="mt-auto pt-3">
+                    <a class="btn btn-outline-primary rounded-pill px-4 w-100" href="{% url 'post' %}">Leer Artículos</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL INTERACTIVO: DEMO DE LECTURA Y COMPARADOR DE PRECIOS (INICIO) -->
+<div class="modal fade" id="homeBookModal" tabindex="-1" aria-labelledby="homeBookModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 book-modal-content">
+            
+            <!-- Header limpio -->
+            <div class="modal-header border-0 pb-2 pt-4 px-4">
+                <div>
+                    <span class="d-inline-block px-2 py-1 mb-2 book-modal-genre" id="homeModalGenero">Género</span>
+                    <h5 class="modal-title fw-bold mb-1 book-modal-title" id="homeModalTitulo">Título de la Obra</h5>
+                    <p class="mb-0 book-modal-author"><span id="homeModalAutor">Autor</span></p>
+                </div>
+                <button type="button" class="btn-close book-modal-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <!-- Navegación por Pestañas -->
+            <div class="px-4 modal-tabs-wrapper">
+                <ul class="nav modal-tabs-nav" id="homeBookTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active px-3 py-2 position-relative" id="home-demo-tab" data-bs-toggle="tab" data-bs-target="#home-tab-demo" type="button" role="tab">
+                            Resumen & Demo
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link px-3 py-2 position-relative" id="home-tiendas-tab" data-bs-toggle="tab" data-bs-target="#home-tab-tiendas" type="button" role="tab">
+                            Comparador
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link px-3 py-2 position-relative" id="home-historial-tab" data-bs-toggle="tab" data-bs-target="#home-tab-historial" type="button" role="tab">
+                            Historial de Precios
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="modal-body px-4 py-4">
+                <div class="tab-content" id="homeModalTabContent">
+                    
+                    <!-- PESTAÑA 1: RESUMEN Y DEMO -->
+                    <div class="tab-pane fade show active" id="home-tab-demo" role="tabpanel">
+                        <div class="row g-4 mb-4">
+                            <div class="col-sm-3 text-center">
+                                <img src="" id="homeModalImg" class="img-fluid book-modal-img" alt="Portada">
+                            </div>
+                            <div class="col-sm-9">
+                                <div class="row g-3 mb-3 book-meta-grid">
+                                    <div class="col-6">
+                                        <span class="book-meta-label">Editorial</span>
+                                        <span class="book-meta-value" id="homeModalEditorial">-</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="book-meta-label">Año</span>
+                                        <span class="book-meta-value" id="homeModalAno">-</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="book-meta-label">Páginas</span>
+                                        <span class="book-meta-value" id="homeModalPaginas">-</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="book-meta-label">Valoración</span>
+                                        <span class="book-meta-rating" id="homeModalRating">4.8★</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="book-section-label">Sinopsis</span>
+                                    <p class="mt-1 book-synopsis-full" id="homeModalSinopsis"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Demo de Lectura -->
+                        <div class="p-4 book-demo-box">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="iconoir-quote me-2 book-demo-quote-icon"></i>
+                                <span class="book-section-label">Fragmento de Muestra</span>
+                            </div>
+                            <p class="mb-0 fst-italic book-demo-text" id="homeModalDemoTexto"></p>
+                        </div>
+
+
+                        <!-- Acceso limpio a Biblioteca / Listas -->
+                        {% if user.is_authenticated %}
+                        <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span class="text-muted small"><i class="iconoir-book-stack me-1 text-teal"></i> Guarda este libro en tu colección personal:</span>
+                            <a href="{% url 'buscar_libros' %}" class="btn btn-outline-dark rounded-pill px-4 btn-sm fw-bold">
+                                <i class="iconoir-bookmark-book me-1"></i> Ir a Explorar y Colección
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PESTAÑA 2: COMPARADOR DE PRECIOS EN TIENDAS -->
+                    <div class="tab-pane fade" id="home-tab-tiendas" role="tabpanel">
+                        <!-- Banner de Estado de Scraping en Vivo -->
+                        <div id="homeScrapingStatusBanner" class="scraping-loader-row d-none">
+                            <span class="spinner-border spinner-border-sm text-warning" role="status"></span>
+                            <span>Rastreando enlaces directos y precios actualizados en tiempo real en Buscalibre, Feria Chilena, Contrapunto y Qué Leo...</span>
+                        </div>
+
+
+                        <div class="p-3 mb-3 book-info-alert d-flex align-items-center justify-content-between flex-wrap gap-2">
+                            <div>
+                                <i class="iconoir-info-circle me-1 book-info-icon"></i> Los enlaces te dirigen <strong>directamente a la página del libro</strong> en cada tienda online sin búsquedas genéricas.
+                            </div>
+                            <span class="badge badge-direct-link"><i class="iconoir-check-circle"></i> Enlaces Verificados</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 book-stores-table">
+                                <thead>
+                                    <tr>
+                                        <th class="book-stores-th">Tienda & Estado</th>
+                                        <th class="book-stores-th">Formato / Edición</th>
+                                        <th class="book-stores-th">Disponibilidad</th>
+                                        <th class="book-stores-th">Precio Online</th>
+                                        <th class="text-end book-stores-th">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="homeModalTiendasBody">
+                                    <!-- Inyectado por JS con enlaces directos -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- PESTAÑA 3: HISTORIAL DE PRECIOS & COMPARATIVA -->
+                    <div class="tab-pane fade" id="home-tab-historial" role="tabpanel">
+                        <div class="chart-controls-bar">
+                            <div>
+                                <h6 class="fw-bold mb-0 book-history-title">Análisis Comparativo de Precios</h6>
+                                <span class="book-history-subtitle">Monitoreo histórico y comparativa directa entre tiendas</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="chart-type-pill active" id="homeBtnChartModeLine" onclick="cambiarModoGraficoHome('line')">
+                                        <i class="iconoir-graph-up me-1"></i> Tendencia
+                                    </button>
+                                    <button type="button" class="chart-type-pill ms-1" id="homeBtnChartModeBar" onclick="cambiarModoGraficoHome('bar')">
+                                        <i class="iconoir-view-columns-2 me-1"></i> Comparativa
+                                    </button>
+                                </div>
+                                <select class="form-select form-select-sm book-history-select ms-2" id="homeChartPeriodSelect">
+                                    <option value="6">Últimos 6 meses</option>
+                                    <option value="3">Últimos 3 meses</option>
+                                    <option value="12">Último año</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="book-chart-wrapper">
+                            <canvas id="homePriceHistoryChart"></canvas>
+                        </div>
+                        <div class="mt-3 p-3 book-info-alert d-flex align-items-center justify-content-between flex-wrap gap-2">
+                            <span><i class="iconoir-info-circle me-1 book-info-icon"></i> Gráfica interactiva con datos extraídos en tiempo real de Buscalibre, Feria Chilena, Contrapunto, Qué Leo, Antártica, Amazon y Google Books. Pasa el cursor por cada punto para ver el precio.</span>
+                            <span class="badge bg-dark border text-light"><i class="iconoir-refresh me-1"></i> Actualizado hoy</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Footer limpio -->
+            <div class="modal-footer border-0 px-4 py-3">
+                <button type="button" class="btn btn-sm px-4 book-modal-btn-close" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<!-- SCRIPT 3D COVERFLOW INTERACTIVO -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const items = Array.from(document.querySelectorAll('.coverflow-item'));
+    const prevBtn = document.getElementById('coverflowPrevBtn');
+    const nextBtn = document.getElementById('coverflowNextBtn');
+    const dotsContainer = document.getElementById('coverflowDots');
+    const openModalBtn = document.getElementById('coverflowOpenModalBtn');
+    const homeModalEl = document.getElementById('homeBookModal');
+    
+    if (!items.length) return;
+
+    let currentIndex = 0;
+    const total = items.length;
+
+    // Crear dots
+    dotsContainer.innerHTML = '';
+    items.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = `coverflow-dot ${idx === 0 ? 'active' : ''}`;
+        dot.setAttribute('aria-label', `Ir al libro ${idx + 1}`);
+        dot.addEventListener('click', () => updateCoverflow(idx));
+        dotsContainer.appendChild(dot);
+    });
+
+    function updateCoverflow(newIndex) {
+        // Normalizar índice cíclico
+        currentIndex = (newIndex + total) % total;
+
+        items.forEach((item, idx) => {
+            let diff = idx - currentIndex;
+            
+            // Ajustar distancia más corta en bucle cíclico
+            if (diff > total / 2) diff -= total;
+            if (diff < -total / 2) diff += total;
+
+            if (diff === 0) {
+                item.setAttribute('data-pos', '0');
+            } else if (diff === 1) {
+                item.setAttribute('data-pos', '1');
+            } else if (diff === -1) {
+                item.setAttribute('data-pos', '-1');
+            } else if (diff === 2) {
+                item.setAttribute('data-pos', '2');
+            } else if (diff === -2) {
+                item.setAttribute('data-pos', '-2');
+            } else {
+                item.setAttribute('data-pos', 'hidden');
+            }
+        });
+
+        // Actualizar dots
+        const dots = dotsContainer.querySelectorAll('.coverflow-dot');
+        dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+
+        // Actualizar información del libro activo
+        const activeItem = items[currentIndex];
+        if (activeItem) {
+            document.getElementById('coverflowActiveTitle').textContent = activeItem.getAttribute('data-titulo') || '';
+            document.getElementById('coverflowActiveAuthor').textContent = activeItem.getAttribute('data-autor') || '';
+            document.getElementById('coverflowActiveRating').innerHTML = `<i class="iconoir-star-solid text-warning me-1"></i> ${activeItem.getAttribute('data-rating') || '4.8★'}`;
+            document.getElementById('coverflowActivePrice').textContent = `Desde ${activeItem.getAttribute('data-precio') || '$14.990 CLP'}`;
+        }
+    }
+
+    // Navegación con botones
+    if (prevBtn) prevBtn.addEventListener('click', () => updateCoverflow(currentIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => updateCoverflow(currentIndex + 1));
+
+    // Clic en los items: si es el central abre modal, si es lateral lo centra
+    items.forEach((item, idx) => {
+        item.addEventListener('click', () => {
+            if (idx === currentIndex) {
+                openModalForBook(item);
+            } else {
+                updateCoverflow(idx);
+            }
+        });
+    });
+
+    // Botón de acción principal
+    if (openModalBtn) {
+        openModalBtn.addEventListener('click', () => {
+            const activeItem = items[currentIndex];
+            if (activeItem) openModalForBook(activeItem);
+        });
+    }
+
+    // Función para abrir el modal con los datos del libro seleccionado
+    function openModalForBook(item) {
+        if (!homeModalEl || !window.bootstrap) return;
+
+        const titulo = item.getAttribute('data-titulo') || '';
+        const autor = item.getAttribute('data-autor') || '';
+        const bookId = item.getAttribute('data-id') || '';
+        const googleId = item.getAttribute('data-google-id') || '';
+        const isbn = item.getAttribute('data-isbn') || '';
+        const precioDesde = item.getAttribute('data-precio') || '';
+        const genero = item.getAttribute('data-genero') || 'Literatura';
+        const editorial = item.getAttribute('data-editorial') || 'Editorial Destacada';
+        const ano = item.getAttribute('data-ano') || '2023';
+        const paginas = item.getAttribute('data-paginas') || '320';
+        const rating = item.getAttribute('data-rating') || '4.8★';
+        const portada = item.getAttribute('data-portada') || '';
+        const sinopsis = item.getAttribute('data-sinopsis') || '';
+        const demo = item.getAttribute('data-demo') || '';
+
+        document.getElementById('homeModalTitulo').textContent = titulo;
+        document.getElementById('homeModalAutor').textContent = autor;
+        document.getElementById('homeModalGenero').textContent = genero;
+        document.getElementById('homeModalEditorial').textContent = editorial;
+        document.getElementById('homeModalAno').textContent = ano;
+        document.getElementById('homeModalPaginas').textContent = `${paginas} págs.`;
+        document.getElementById('homeModalRating').textContent = rating;
+        document.getElementById('homeModalSinopsis').textContent = sinopsis;
+        document.getElementById('homeModalDemoTexto').textContent = demo;
+
+
+        const imgEl = document.getElementById('homeModalImg');
+        if (portada) {
+            imgEl.src = portada;
+            imgEl.style.display = 'block';
+        } else {
+            imgEl.style.display = 'none';
+        }
+
+        // Reset tab a Resumen & Demo
+        const tabBtn = document.getElementById('home-demo-tab');
+        if (tabBtn && window.bootstrap) {
+            const tab = bootstrap.Tab.getOrCreateInstance(tabBtn);
+            tab.show();
+        }
+
+        const modalInstance = bootstrap.Modal.getOrCreateInstance(homeModalEl);
+        modalInstance.show();
+
+        // Iniciar carga en vivo de precios escrapeados y enlaces directos
+        cargarPreciosYGraficoHome(titulo, autor, bookId, googleId, isbn);
+    }
+
+    // =========================================================
+    // COMPARADOR HOME: SCRAPING EN VIVO Y ENLACES DIRECTOS
+    // =========================================================
+    let homePriceDataCache = null;
+    let homeChartMode = 'line'; // 'line' | 'bar'
+    let homeChartMonths = 6;
+    let homePriceChartInstance = null;
+
+    window.cambiarModoGraficoHome = function(modo) {
+        homeChartMode = modo;
+        const btnLine = document.getElementById('homeBtnChartModeLine');
+        const btnBar = document.getElementById('homeBtnChartModeBar');
+        if (btnLine) btnLine.classList.toggle('active', modo === 'line');
+        if (btnBar) btnBar.classList.toggle('active', modo === 'bar');
+
+        if (homePriceDataCache) {
+            renderEnhancedHomePriceChart(homePriceDataCache, homeChartMode, homeChartMonths);
+        }
+    };
+
+    function cargarPreciosYGraficoHome(titulo, autor, bookId, googleId, isbn) {
+        const banner = document.getElementById('homeScrapingStatusBanner');
+        const tiendasBody = document.getElementById('homeModalTiendasBody');
+
+        if (banner) banner.classList.remove('d-none');
+
+        tiendasBody.innerHTML = `
+            <tr>
+                <td colspan="5" class="text-center py-4">
+                    <div class="spinner-border spinner-border-sm text-warning me-2" role="status"></div>
+                    <span class="text-muted">Conectando con Buscalibre, Feria Chilena, Contrapunto, Qué Leo y librerías asociadas para verificar stock y enlaces directos...</span>
+                </td>
+            </tr>
+        `;
+
+        const apiUrl = `{% url 'api_precios_libro' %}?titulo=${encodeURIComponent(titulo)}&autor=${encodeURIComponent(autor || '')}&id=${encodeURIComponent(bookId || '')}&google_id=${encodeURIComponent(googleId || '')}&isbn=${encodeURIComponent(isbn || '')}`;
+
+        fetch(apiUrl)
+            .then(res => res.json())
+            .then(data => {
+                if (banner) banner.classList.add('d-none');
+                if (data.status !== 'success') throw new Error(data.msg || 'Error al obtener precios');
+
+                homePriceDataCache = data;
+
+
+                // Renderizar tabla sólo con tiendas con stock verificado
+                if (!data.tiendas || data.tiendas.length === 0) {
+                    tiendasBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="iconoir-info-circle text-warning fs-5 d-block mb-2"></i>
+                                <span>Este libro no se encuentra disponible actualmente en las tiendas en línea monitoreadas.</span>
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    let rowsHtml = '';
+                    data.tiendas.forEach(t => {
+                        const directBadge = t.es_enlace_directo 
+                            ? `<span class="badge badge-direct-link ms-1" title="Lleva directamente al libro"><i class="iconoir-check-circle"></i> Enlace Directo</span>`
+                            : `<span class="badge bg-secondary-subtle text-muted ms-1" style="font-size: 0.65rem;">Catálogo</span>`;
+
+                        const discountBadge = t.descuento_porcentaje > 0 
+                            ? `<span class="store-price-old">${t.precio_lista_formateado}</span> <span class="badge-discount ms-1">-${t.descuento_porcentaje}%</span>` 
+                            : '';
+
+                        rowsHtml += `
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="${t.icono} text-warning fs-5 me-2"></i>
+                                        <div>
+                                            <div class="fw-bold store-name-title">${t.tienda}</div>
+                                            <div>${directBadge}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><small class="store-format-text">${t.formato}</small></td>
+                                <td><span class="badge bg-success-subtle text-success small">${t.disponibilidad}</span></td>
+                                <td>
+                                    <div>
+                                        <span class="store-price-main">${t.precio_formateado}</span>
+                                        ${discountBadge}
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <a href="${t.enlace_directo}" target="_blank" rel="noopener noreferrer" 
+                                        class="btn btn-outline-primary btn-sm rounded-pill px-3 track-click"
+                                        data-provider="${t.tienda}" data-titulo="${titulo}" data-url="${t.enlace_directo}" data-precio="${t.precio_actual}">
+                                        Comprar en ${t.nombre_corto || t.tienda.split(' ')[0]} <i class="iconoir-open-new-window ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    tiendasBody.innerHTML = rowsHtml;
+                }
+
+                // Renderizar Gráfico
+                renderEnhancedHomePriceChart(data, homeChartMode, homeChartMonths);
+            })
+            .catch(err => {
+                console.error('Error cargando precios de libro en inicio:', err);
+                if (banner) banner.classList.add('d-none');
+                tiendasBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">
+                            <i class="iconoir-warning-circle text-warning me-1"></i> No se pudo actualizar en vivo. Consulta el catálogo directamente o intenta más tarde.
+                        </td>
+                    </tr>
+                `;
+            });
+    }
+
+    // =========================================================
+    // RENDERIZADOR DE GRÁFICO HOME (CHART.JS)
+    // =========================================================
+    function renderEnhancedHomePriceChart(data, mode, months) {
+        const ctx = document.getElementById('homePriceHistoryChart');
+        if (!ctx) return;
+
+        if (homePriceChartInstance) {
+            homePriceChartInstance.destroy();
+            homePriceChartInstance = null;
+        }
+
+        const isDark = document.documentElement.classList.contains('dark-mode');
+        const textColorPrimary = isDark ? '#ffffff' : '#0f172a';
+        const textColorMuted = isDark ? '#a1a1aa' : '#475569';
+        const gridBorderColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.07)';
+        const tooltipBg = isDark ? '#18181b' : '#ffffff';
+        const tooltipBorder = isDark ? 'rgba(201, 169, 110, 0.4)' : 'rgba(0, 0, 0, 0.12)';
+
+        const chartCtx = ctx.getContext('2d');
+
+        const gradGold = chartCtx.createLinearGradient(0, 0, 0, 260);
+        gradGold.addColorStop(0, isDark ? 'rgba(201, 169, 110, 0.35)' : 'rgba(201, 169, 110, 0.22)');
+        gradGold.addColorStop(1, 'rgba(201, 169, 110, 0.0)');
+
+        const gradTeal = chartCtx.createLinearGradient(0, 0, 0, 260);
+        gradTeal.addColorStop(0, isDark ? 'rgba(34, 125, 142, 0.30)' : 'rgba(34, 125, 142, 0.20)');
+        gradTeal.addColorStop(1, 'rgba(34, 125, 142, 0.0)');
+
+        const gradGreen = chartCtx.createLinearGradient(0, 0, 0, 260);
+        gradGreen.addColorStop(0, isDark ? 'rgba(72, 187, 120, 0.30)' : 'rgba(72, 187, 120, 0.20)');
+        gradGreen.addColorStop(1, 'rgba(72, 187, 120, 0.0)');
+
+        if (mode === 'bar') {
+            const tiendasValidas = data.tiendas || [];
+            const barLabels = tiendasValidas.map(t => t.nombre_corto || t.tienda);
+            const barData = tiendasValidas.map(t => t.precio_actual);
+            const barColors = isDark 
+                ? ['#C9A96E', '#48BB78', '#227D8E', '#F6AD55', '#9F7AEA', '#4299E1', '#ED64A6']
+                : ['#B8860B', '#2E7D32', '#00796B', '#D97706', '#7C3AED', '#2563EB', '#DB2777'];
+
+            homePriceChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: barLabels,
+                    datasets: [{
+                        label: 'Precio Actual',
+                        data: barData,
+                        backgroundColor: barColors.slice(0, barLabels.length),
+                        borderRadius: 8,
+                        borderWidth: 1,
+                        borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.12)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 400 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: tooltipBg,
+                            titleColor: textColorPrimary,
+                            bodyColor: isDark ? '#c9a96e' : '#0f766e',
+                            borderColor: tooltipBorder,
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Precio: $${context.parsed.y.toLocaleString('es-CL')} CLP`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: gridBorderColor },
+                            ticks: {
+                                color: textColorMuted,
+                                font: { size: 10 },
+                                callback: function(val) { return '$' + (val / 1000).toFixed(0) + 'k CLP'; }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textColorPrimary, font: { size: 11, weight: '600' } }
+                        }
+                    }
+                }
+            });
+
+        } else {
+            const historial = data.historial || { labels: [], datasets: [] };
+            const labels = historial.labels || [];
+            const rawDatasets = historial.datasets || [];
+
+            const gradients = [gradGold, gradTeal, gradGreen];
+            const datasets = rawDatasets.map((ds, idx) => ({
+                label: ds.label,
+                data: ds.data,
+                borderColor: ds.borderColor || (isDark ? '#C9A96E' : '#B8860B'),
+                backgroundColor: gradients[idx % gradients.length],
+                fill: true,
+                tension: 0.38,
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointBackgroundColor: ds.borderColor || (isDark ? '#C9A96E' : '#B8860B'),
+                pointHoverRadius: 7,
+                pointHoverBorderWidth: 2,
+                pointHoverBorderColor: isDark ? '#ffffff' : '#0f172a'
+            }));
+
+            homePriceChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
+                    animation: { duration: 400 },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 18,
+                                color: textColorPrimary,
+                                font: { size: 11, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: tooltipBg,
+                            titleColor: textColorPrimary,
+                            bodyColor: textColorPrimary,
+                            borderColor: tooltipBorder,
+                            borderWidth: 1,
+                            padding: 12,
+                            boxPadding: 4,
+                            usePointStyle: true,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.dataset.label}: $${context.parsed.y.toLocaleString('es-CL')} CLP`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: gridBorderColor },
+                            ticks: {
+                                color: textColorMuted,
+                                font: { size: 10 },
+                                callback: function(val) { return '$' + (val / 1000).toFixed(0) + 'k CLP'; }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textColorPrimary, font: { size: 10, weight: '600' } }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Selector de período temporal del gráfico
+    const homePeriodSelect = document.getElementById('homeChartPeriodSelect');
+    if (homePeriodSelect) {
+        homePeriodSelect.onchange = function() {
+            homeChartMonths = parseInt(this.value) || 6;
+            if (homePriceDataCache) {
+                renderEnhancedHomePriceChart(homePriceDataCache, homeChartMode, homeChartMonths);
+            }
+        };
+    }
+
+    // Sincronización dinámica reactiva al alternar entre Modo Claro y Oscuro
+    window.addEventListener('litmateThemeChanged', function() {
+        if (homePriceDataCache) {
+            renderEnhancedHomePriceChart(homePriceDataCache, homeChartMode, homeChartMonths);
+        }
+    });
+
+    // Re-renderizado al mostrar la pestaña de historial para garantizar dimensiones y contraste nítidos
+    const homeHistTabBtn = document.getElementById('home-historial-tab');
+    if (homeHistTabBtn) {
+        homeHistTabBtn.addEventListener('shown.bs.tab', function() {
+            if (homePriceDataCache) {
+                renderEnhancedHomePriceChart(homePriceDataCache, homeChartMode, homeChartMonths);
+            }
+        });
+    }
+
+    // Soporte para gestos táctiles (Swipe)
+    let touchStartX = 0;
+    const stageEl = document.getElementById('coverflowStage');
+    if (stageEl) {
+        stageEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        stageEl.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diffX = touchStartX - touchEndX;
+            if (Math.abs(diffX) > 45) {
+                if (diffX > 0) updateCoverflow(currentIndex + 1);
+                else updateCoverflow(currentIndex - 1);
+            }
+        }, { passive: true });
+    }
+
+    // Soporte teclado (flechas)
+    document.addEventListener('keydown', (e) => {
+        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowLeft') updateCoverflow(currentIndex - 1);
+        if (e.key === 'ArrowRight') updateCoverflow(currentIndex + 1);
+    });
+
+    // Inicializar carrusel
+    updateCoverflow(0);
+});
+</script>
+{% endblock %}

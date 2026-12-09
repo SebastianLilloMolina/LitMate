@@ -1,0 +1,13 @@
+{% extends 'chatbot.html' %}
+{% load static %}
+{% block conversation_links %}{% if user.is_authenticated %}
+<a href="{% url 'reader_account' %}?seccion=configuracion">Historial y configuración</a>
+{% endif %}{% endblock %}
+{% block conversation_status %}
+<div id="reader-quota" role="status" aria-live="polite"></div>
+<div id="reader-actions" hidden>
+<a class="btn btn-primary" href="{% url 'login' %}">Iniciar sesión</a>
+<a class="btn btn-outline-primary" href="{% url 'register' %}">Crear cuenta</a>
+<a class="btn btn-outline-primary" href="{% url 'suscripciones:planes' %}">Ver planes</a></div>
+<link href="{% static 'css/reader-mobile.css' %}?v=chat-heading-2" rel="stylesheet">
+{% endblock %}

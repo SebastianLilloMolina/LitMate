@@ -1,0 +1,23 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<h1>Estado operativo</h1><p>Versión {{ version }} · {{ environment }}</p>
+{% if release %}<p>Compilación activa <code>{{ release }}</code></p>{% endif %}
+{% if request.user.is_superuser %}<p><a href="{% url 'operations:knowledge_research' %}">Investigador bibliográfico</a></p>{% endif %}
+<p>Espacio libre: {{ free_gib }} GiB. Sin comprobaciones de red adicionales al abrir esta página.</p>
+<h2>Almacén de cuentas</h2><pre>{{ health }}</pre>
+<h2>Asistente literario</h2>
+{% if assistant.checks.at %}
+<p>Última comprobación interna {{ assistant.checks.at|date:"SHORT_DATETIME_FORMAT" }}.
+{% if assistant.last_success %}Todos los controles aprobados por última vez {{ assistant.last_success|date:"SHORT_DATETIME_FORMAT" }}.{% endif %}</p>
+<ul>
+{% for label, ok in assistant.checks.services %}<li>{{ label }} · {{ ok|yesno:"Disponible,Falló" }}</li>{% endfor %}
+</ul>
+{% else %}<p>Comprobación interna pendiente.</p>{% endif %}
+{% if assistant.count %}
+<p>{{ assistant.count }} respuestas SSE medidas en la última hora · {{ assistant.error_percent }} % con error técnico · media {{ assistant.mean_ms }} ms</p>
+<ul>{% for label, count in assistant.outcomes %}<li>{{ label }} · {{ count }}</li>{% endfor %}</ul>
+{% endif %}
+{% for name, report in reports.items %}<h2>{{ name }}</h2><pre>{{ report }}</pre>{% endfor %}
+<p>Los proveedores reflejan la última comprobación de arranque, no monitorización continua.</p>
+<p>La configuración se cambia mediante arranque validado; esta consola no modifica planes ni credenciales.</p>
+{% endblock %}

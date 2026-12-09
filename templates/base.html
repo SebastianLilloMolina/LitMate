@@ -1,0 +1,749 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    {% if not production_mode %}<!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-X2MN3MZSX6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-X2MN3MZSX6');
+    </script>
+    {% endif %}<meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}LitMate{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'assets/favicon.png' %}?v=4.0" />
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'assets/favicon.ico' %}?v=4.0" />
+    <link rel="apple-touch-icon" href="{% static 'assets/apple-touch-icon.png' %}?v=4.0" />
+    <!-- Iconoir Icon Library -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@main/css/iconoir.css" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link href="{% static 'css/styles.css' %}?v=4.0" rel="stylesheet" />
+    <link href="{% static 'css/litmate-minimal.css' %}?v=4.1" rel="stylesheet" />
+    <link href="{% static 'css/books.css' %}?v=4.0" rel="stylesheet" />
+    <link href="{% static 'css/auth.css' %}?v=4.0" rel="stylesheet" />
+    <link href="{% static 'css/subscriptions.css' %}?v=4.0" rel="stylesheet" />
+    <link href="{% static 'css/pages.css' %}?v=4.0" rel="stylesheet" />
+    <link href="{% static 'css/dark-mode.css' %}?v=4.0" rel="stylesheet" />
+    <link href="{% static 'css/chat-books.css' %}?v=chat-fichas" rel="stylesheet" />
+    <script>
+        // Anti-flash: aplica el tema guardado antes de que se pinte la página
+        (function(){
+            var t = localStorage.getItem('litmate_theme');
+            if (t === 'dark') {
+                document.documentElement.classList.add('dark-mode');
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+
+        function syncNavbarLogo() {
+            var html = document.documentElement;
+            var isDark = html.classList.contains('dark-mode');
+            var darkLogo = document.querySelector('.navbar-logo-dark');
+            var lightLogo = document.querySelector('.navbar-logo-light');
+            if (darkLogo && lightLogo) {
+                if (isDark) {
+                    darkLogo.style.setProperty('display', 'none', 'important');
+                    lightLogo.style.setProperty('display', 'inline-block', 'important');
+                } else {
+                    darkLogo.style.setProperty('display', 'inline-block', 'important');
+                    lightLogo.style.setProperty('display', 'none', 'important');
+                }
+            }
+        }
+
+        // Lógica interna de cambio de tema
+        function performThemeToggle() {
+            var html = document.documentElement;
+            var isDark = html.classList.contains('dark-mode');
+            if (isDark) {
+                html.classList.remove('dark-mode');
+                html.setAttribute('data-theme', 'light');
+                localStorage.setItem('litmate_theme', 'light');
+            } else {
+                html.classList.add('dark-mode');
+                html.setAttribute('data-theme', 'dark');
+                localStorage.setItem('litmate_theme', 'dark');
+            }
+            // Actualizar icono luna/sol
+            var moonEl = document.getElementById('theme-moon');
+            var sunEl = document.getElementById('theme-sun');
+            if (moonEl && sunEl) {
+                if (html.classList.contains('dark-mode')) {
+                    moonEl.style.display = 'none';
+                    sunEl.style.display = 'inline';
+                } else {
+                    moonEl.style.display = 'inline';
+                    sunEl.style.display = 'none';
+                }
+            }
+            syncNavbarLogo();
+            window.dispatchEvent(new CustomEvent('litmateThemeChanged', { detail: { isDark: html.classList.contains('dark-mode') } }));
+        }
+
+        // Función global de toggle con View Transitions API y fallback condicional
+        function toggleDarkMode() {
+            if (!document.startViewTransition) {
+                performThemeToggle();
+                return;
+            }
+            document.startViewTransition(function() {
+                performThemeToggle();
+            });
+        }
+
+        // Helper global reutilizable para animaciones con View Transitions API
+        window.litmateTransition = function(callback) {
+            if (document.startViewTransition) {
+                return document.startViewTransition(callback);
+            }
+            callback();
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            syncNavbarLogo();
+        });
+    </script>
+<link rel="stylesheet" href="{% static 'css/reader-experience.css' %}?v=20261118-2">
+</head>
+<body data-chat-wait-ms="{{ chat_wait_ms|default:'42000' }}"{% if chat_server_voice %} data-chat-server-voice="1"{% endif %}>
+    <nav class="navbar navbar-expand-lg navbar-light" id="mainNav">
+        <div class="container-fluid px-4 px-lg-5" style="max-width: 1540px;">
+            <a class="navbar-brand d-inline-flex align-items-center py-0" href="{% url 'index' %}" aria-label="LitMate">
+                <img src="{% static 'assets/img/litmate_navbar-logo.png' %}" alt="LitMate" class="navbar-logo navbar-logo-dark" height="40" style="height: 40px; width: auto; max-height: 40px;">
+                <img src="{% static 'assets/img/litmate_navbar-logo-light.png' %}" alt="LitMate" class="navbar-logo navbar-logo-light" height="40" style="height: 40px; width: auto; max-height: 40px;">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+                Menu <i class="iconoir-menu"></i>
+            </button>
+            <div class="collapse navbar-collapse justify-content-between" id="navbarResponsive">
+                <ul class="navbar-nav mx-auto py-3 py-lg-0 align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link px-lg-2 px-xl-3 py-3 py-lg-4" href="{% url 'index' %}">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link px-lg-2 px-xl-3 py-3 py-lg-4" href="{% url 'about' %}">Sobre Nosotros</a></li>
+                    <li class="nav-item"><a class="nav-link px-lg-2 px-xl-3 py-3 py-lg-4" href="{% url 'post' %}">Post</a></li>
+                    <li class="nav-item"><a class="nav-link px-lg-2 px-xl-3 py-3 py-lg-4" href="{% url 'buscar_libros' %}">Explorar</a></li>
+                    {% if community_enabled %}<li class="nav-item"><a class="nav-link px-lg-2 px-xl-3 py-3 py-lg-4" href="{% url 'social_feed' %}">Reseñas</a></li>{% endif %}
+                    <li class="nav-item"><a class="nav-link px-lg-2 px-xl-3 py-3 py-lg-4" href="{% url 'chatbot_page' %}">Asistente IA</a></li>
+                    <li class="nav-item"><a class="nav-link px-lg-2 px-xl-3 py-3 py-lg-4" href="{% url 'suscripciones:planes' %}">Planes</a></li>
+                    <li class="nav-item"><a class="nav-link px-lg-2 px-xl-3 py-3 py-lg-4" href="{% url 'contact' %}">Contacto</a></li>
+                </ul>
+
+                <ul class="navbar-nav ms-auto ms-lg-0 py-2 py-lg-0 align-items-lg-center d-flex flex-row flex-wrap justify-content-end gap-2">
+                    <li class="nav-item dropdown nav-profile-item">
+                        <a class="nav-link nav-profile-trigger" href="#" id="navProfileDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {% include 'accounts/reader_avatar.html' with avatar_class='nav-profile-avatar-img' %}
+                            <span class="nav-profile-label">Perfil</span>
+                            <svg class="nav-profile-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 9l6 6 6-6"/>
+                            </svg>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg nav-profile-menu" aria-labelledby="navProfileDropdown">
+                            {% if user.is_authenticated %}
+                                <li class="nav-profile-menu-header px-3 py-2 border-bottom">
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% include 'accounts/reader_avatar.html' with avatar_class='nav-profile-avatar-img flex-shrink-0' %}
+                                        <div class="overflow-hidden">
+                                            <div class="fw-bold text-truncate" style="font-size: 0.92rem;">{{ user.first_name|default:user.username }}</div>
+                                            <div class="text-muted small text-truncate" style="font-size: 0.76rem;">{{ user.email|default:"Lector LitMate" }}</div>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'perfil' %}">
+                                        <i class="iconoir-user text-warning"></i>
+                                        <span>Mi Perfil</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'suscripciones:mi_suscripcion' %}">
+                                        <i class="iconoir-crown text-warning"></i>
+                                        <span>Mi Suscripción</span>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                {% if reader_accounts_enabled %}<li><a class="dropdown-item" href="{% url 'reader_notifications' %}">Notificaciones{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a></li>{% endif %}
+                                <li>
+                                    <form action="{% url 'logout' %}" method="post" class="m-0 p-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger border-0 bg-transparent w-100 text-start">
+                                            <i class="iconoir-log-out"></i>
+                                            <span>Cerrar Sesión</span>
+                                        </button>
+                                    </form>
+                                </li>
+                            {% else %}
+                                <li class="px-3 py-2 border-bottom">
+                                    <div class="fw-bold text-truncate" style="font-size: 0.88rem;">Tu Cuenta</div>
+                                    <div class="text-muted small" style="font-size: 0.75rem;">Accede para sincronizar tus lecturas</div>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'login' %}">
+                                        <i class="iconoir-log-in text-warning"></i>
+                                        <span>Iniciar Sesión</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'register' %}">
+                                        <i class="iconoir-user-plus text-warning"></i>
+                                        <span>Registrarse</span>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <button type="button" id="themeToggleBtn" onclick="toggleDarkMode()" title="Cambiar tema" aria-label="Cambiar tema de color">
+                            <i class="iconoir-half-moon" id="theme-moon"></i>
+                            <i class="iconoir-sun-light" id="theme-sun" style="display:none;"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% if demo_notice %}
+    <div class="container mt-4"><div class="alert alert-info" role="status">{{ demo_notice }}</div></div>
+    {% endif %}
+    {% block content %}{% endblock %}
+
+    <!-- WIDGET FLOTANTE GLOBAL LITMATE AI (UNA SOLA INSTANCIA) -->
+    {% if request.path != '/chat/' and request.path != '/chatbot/' %}
+    <div id="floating-chat-wrapper">
+        <button type="button" id="floating-chat-trigger" title="Pregúntale a LitMate" aria-label="Abrir asistente inteligente">
+            <img src="{% static 'assets/img/avatar/icon.jpg' %}" alt="LitMate Avatar" id="floating-avatar-btn-img">
+            <span class="floating-online-badge"></span>
+        </button>
+
+        <div id="floating-chat-window" style="display: none; position: absolute; bottom: 76px; right: 0; width: 360px; height: 520px; max-height: calc(100vh - 120px); background: #ffffff; border: 1.5px solid #BDB59D; border-radius: 18px; box-shadow: 0 16px 45px rgba(0,0,0,0.25); flex-direction: column; overflow: hidden; z-index: 100000;">
+            <div id="floating-chat-header">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="{% static 'assets/img/avatar/cuerpo.jpg' %}" alt="Patchouli" id="floating-header-avatar">
+                    <div>
+                        <h6 class="mb-0 fw-bold text-white">LitMate AI</h6>
+                        <small class="text-white-50" style="font-size: 0.72rem;">Asistente de Lectura</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <button type="button" id="floating-chat-close" class="btn btn-sm text-white p-1" title="Cerrar chat">
+                        <i class="fa-solid fa-xmark fs-6"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="floating-chat-body" tabindex="0" role="log" aria-label="Conversación con LitMate">
+                <div class="chat-message bot">
+                    <p>¡Hola! Soy LitMate. Cuéntame qué te apetece leer o qué libro tienes en mente; lo exploramos juntos.</p>
+                </div>
+            </div>
+
+            <div id="floating-chat-footer">
+                <div class="lm-chat-latest-slot"><button type="button" id="floating-chat-latest" class="lm-chat-latest btn btn-sm btn-outline-primary" hidden>Ir al último mensaje</button></div>
+            <form id="floating-chat-form" onsubmit="event.preventDefault();">
+                    <input type="text" id="floating-chat-input" placeholder="Escribe tu consulta..." autocomplete="off">
+                    <button type="button" id="floating-tts-btn" class="floating-action-btn" title="Voz activada">
+                        <i class="fa-solid fa-volume-low" id="floating-tts-icon"></i>
+                    </button>
+                    <button type="button" id="floating-mic-btn" class="floating-action-btn" title="Hablar con micrófono">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <button type="submit" id="floating-send-btn" class="floating-action-btn send-btn-style" title="Enviar">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- FOOTER PROFESIONAL LITMATE -->
+    <footer class="footer-main">
+        <div class="container px-4 px-lg-5 pt-5 pb-4">
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6">
+                    <a href="{% url 'index' %}" class="d-inline-block mb-3 footer-brand-link" aria-label="LitMate">
+                        <img src="{% static 'assets/img/litmate_navbar-logo-light.png' %}" alt="LitMate" class="footer-logo" height="40" style="height: 40px; width: auto; max-height: 40px;">
+                    </a>
+                    <p class="footer-brand-desc">
+                        Nuestra misión es ayudar a los lectores a descubrir el libro perfecto para sus gustos, comparar precios y potenciar su experiencia literaria con inteligencia artificial.
+                    </p>
+                    <a href="https://instagram.com" target="_blank" class="d-inline-flex align-items-center gap-2 text-decoration-none px-3 py-1 rounded-pill footer-social-btn">
+                        <i class="iconoir-instagram"></i> Instagram
+                    </a>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="text-uppercase fw-bold mb-3 footer-heading">Navega</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 footer-list">
+                        <li><a href="{% url 'index' %}" class="footer-link">Inicio</a></li>
+                        <li><a href="{% url 'buscar_libros' %}" class="footer-link">Explorar Libros</a></li>
+                        <li><a href="{% url 'chatbot_page' %}" class="footer-link">Asistente IA</a></li>
+                        <li><a href="{% url 'post' %}" class="footer-link">Publicaciones</a></li>
+                        <li><a href="{% url 'about' %}" class="footer-link">Sobre Nosotros</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="text-uppercase fw-bold mb-3 footer-heading">Membresías</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 footer-list">
+                        <li><a href="{% url 'suscripciones:planes' %}" class="footer-link">Planes y Precios</a></li>
+                        <li><a href="{% url 'suscripciones:planes' %}#plan-lector-pro" class="footer-link">Lector Pro</a></li>
+                        <li><a href="{% url 'suscripciones:planes' %}#plan-lector-vip" class="footer-link">Lector VIP</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="text-uppercase fw-bold mb-3 footer-heading">Legal</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 footer-list">
+                        <li><a href="{% url 'terminos' %}" class="footer-link">Términos y condiciones</a></li>
+                        <li><a href="{% url 'privacidad' %}" class="footer-link">Política de privacidad</a></li>
+                        <li><a href="{% url 'cookies' %}" class="footer-link">Política de cookies</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h6 class="text-uppercase fw-bold mb-3 footer-heading">Contacto</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 footer-list">
+                        <li><a href="{% url 'contact' %}" class="footer-link">Formulario de contacto</a></li>
+                        <li><a href="mailto:litmateproject@gmail.com" class="footer-link">litmateproject@gmail.com</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom-bar">
+            <div class="container px-4 px-lg-5 py-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <div class="footer-copyright">
+                    &copy; TODOS LOS DERECHOS RESERVADOS<br>
+                    <span class="footer-copyright-sub">LitMate, Santiago de Chile</span>
+                </div>
+                <div class="d-flex gap-3 footer-bottom-links">
+                    <a href="{% url 'terminos' %}" class="footer-link">Términos y condiciones</a>
+                    <a href="{% url 'cookies' %}" class="footer-link">Política de cookies</a>
+                    <a href="{% url 'privacidad' %}" class="footer-link">Política de privacidad</a>
+                    <a href="#lm-attributions-dialog" id="lm-attributions-link" class="footer-link" aria-haspopup="dialog">Atribuciones</a>
+                </div>
+            </div>
+        </div>
+    <div class="lm-online" role="status" title="Pestañas visibles con actividad en los últimos 90 segundos. Cada cuenta se cuenta una vez."><span class="lm-online-dot" aria-hidden="true"></span><span id="litmate-online-count">Comprobando lectores conectados…</span></div>
+    </footer>
+
+    <dialog id="lm-attributions-dialog" aria-labelledby="lm-attributions-title"
+            class="bg-dark text-light border rounded p-4" style="max-width: min(90vw, 48rem); max-height: 80vh; overflow: auto;">
+        <h2 id="lm-attributions-title" class="h5">Atribuciones de las lecturas</h2>
+        <div id="lm-attributions-content"></div>
+        <form method="dialog"><button class="btn btn-outline-secondary" type="submit">Cerrar</button></form>
+    </dialog>
+
+    <!-- BANNER DE COOKIES -->
+    <div id="cookieConsentBanner" class="cookie-banner" role="dialog" aria-live="polite" aria-label="Consentimiento de cookies" style="display: none;">
+        <div class="cookie-banner-container">
+            <div class="cookie-banner-content">
+                <div class="cookie-icon-wrapper">
+                    <i class="iconoir-cookie"></i>
+                </div>
+                <div class="cookie-banner-text">
+                    <h6 class="cookie-banner-title">Valoramos tu privacidad y experiencia</h6>
+                    <p class="cookie-banner-desc">
+                        Utilizamos cookies propias y de terceros para personalizar tu experiencia literaria, recordar tus preferencias (como el modo oscuro), analizar el tráfico y mejorar las recomendaciones. Puedes consultar más detalles en nuestra <a href="{% url 'cookies' %}" class="cookie-policy-link">Política de Cookies</a>.
+                    </p>
+                </div>
+            </div>
+            <div class="cookie-banner-actions">
+                <button type="button" id="btnRejectCookies" class="btn btn-cookie-secondary">Solo necesarias</button>
+                <button type="button" id="btnAcceptCookies" class="btn btn-cookie-primary">
+                    <i class="iconoir-check me-1"></i> Aceptar todas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR TOASTS -->
+    <div id="litmateToastContainer" class="litmate-toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- MODAL DE BÚSQUEDA GLOBAL (Ctrl + K) -->
+    <div id="cmdPaletteModal" class="cmd-palette-backdrop" style="display: none;">
+        <div class="cmd-palette-dialog" role="dialog" aria-modal="true" aria-label="Búsqueda Global">
+            <div class="cmd-palette-header">
+                <i class="iconoir-search cmd-palette-search-icon"></i>
+                <input type="text" id="cmdPaletteInput" class="cmd-palette-input" placeholder="Buscar libros, autores, páginas en LitMate..." autocomplete="off" spellcheck="false">
+                <button type="button" id="cmdPaletteClear" class="cmd-palette-clear-btn" style="display: none;" title="Limpiar">
+                    <i class="iconoir-xmark"></i>
+                </button>
+                <span class="cmd-palette-esc-badge"><kbd>ESC</kbd></span>
+            </div>
+            <div id="cmdPaletteBody" class="cmd-palette-body">
+                <div id="cmdPaletteLoading" style="display: none; padding: 1.5rem; text-align: center; color: var(--lm-accent);">
+                    <div class="spinner-border spinner-border-sm" role="status"></div>
+                    <span class="ms-2 small">Buscando en catálogo e IA...</span>
+                </div>
+                <div id="cmdPaletteResults" class="cmd-palette-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTÓN VOLVER ARRIBA -->
+    <button type="button" id="scrollToTopBtn" class="scroll-to-top-btn" title="Volver arriba" aria-label="Volver arriba">
+        <i class="iconoir-arrow-up"></i>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/scripts.js' %}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var isDark = document.documentElement.classList.contains('dark-mode');
+            var moonEl = document.getElementById('theme-moon');
+            var sunEl = document.getElementById('theme-sun');
+            if (moonEl && sunEl) {
+                moonEl.style.display = isDark ? 'none' : 'inline';
+                sunEl.style.display = isDark ? 'inline' : 'none';
+            }
+
+            setTimeout(function() {
+                document.querySelectorAll('.alert-dismissible').forEach(function(alertEl) {
+                    try {
+                        var bsAlert = bootstrap.Alert.getOrCreateInstance(alertEl);
+                        bsAlert.close();
+                    } catch (e) {
+                        alertEl.style.transition = 'opacity 0.5s ease';
+                        alertEl.style.opacity = '0';
+                        setTimeout(function() { alertEl.remove(); }, 500);
+                    }
+                });
+            }, 4500);
+        });
+
+        // 1. Toasts
+        window.showToast = function(message, type = 'success', duration = 3500, title = '') {
+            const container = document.getElementById('litmateToastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = `litmate-toast toast-${type}`;
+            let iconClass = 'iconoir-check-circle';
+            let defaultTitle = 'Éxito';
+            if (type === 'error') {
+                iconClass = 'iconoir-cancel';
+                defaultTitle = 'Atención';
+            } else if (type === 'warning') {
+                iconClass = 'iconoir-warning-triangle';
+                defaultTitle = 'Aviso';
+            } else if (type === 'info') {
+                iconClass = 'iconoir-info-circle';
+                defaultTitle = 'Información';
+            }
+
+            toast.innerHTML = `
+                <i class="${iconClass} litmate-toast-icon"></i>
+                <div class="litmate-toast-content">
+                    <div class="litmate-toast-title">${title || defaultTitle}</div>
+                    <p class="litmate-toast-message">${message}</p>
+                </div>
+                <button type="button" class="litmate-toast-close" aria-label="Cerrar">&times;</button>
+                <div class="litmate-toast-progress"></div>
+            `;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add('show'));
+
+            const progressBar = toast.querySelector('.litmate-toast-progress');
+            if (progressBar && duration > 0) {
+                progressBar.style.transition = `transform ${duration}ms linear`;
+                requestAnimationFrame(() => progressBar.style.transform = 'scaleX(0)');
+            }
+
+            let timer = null;
+            const removeToast = () => {
+                if (timer) clearTimeout(timer);
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            };
+
+            const closeBtn = toast.querySelector('.litmate-toast-close');
+            if (closeBtn) closeBtn.addEventListener('click', removeToast);
+            if (duration > 0) timer = setTimeout(removeToast, duration);
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            {% if messages %}
+                {% for message in messages %}
+                    let msgType = 'info';
+                    {% if message.tags == 'success' %}
+                        msgType = 'success';
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}
+                        msgType = 'error';
+                    {% elif message.tags == 'warning' %}
+                        msgType = 'warning';
+                    {% endif %}
+                    window.showToast("{{ message|escapejs }}", msgType, 4000);
+                {% endfor %}
+            {% endif %}
+        });
+
+        // 2. Scroll to top
+        document.addEventListener('DOMContentLoaded', function() {
+            const scrollBtn = document.getElementById('scrollToTopBtn');
+            if (scrollBtn) {
+                window.addEventListener('scroll', function() {
+                    if (window.scrollY > 280) {
+                        scrollBtn.classList.add('visible');
+                    } else {
+                        scrollBtn.classList.remove('visible');
+                    }
+                }, { passive: true });
+
+                scrollBtn.addEventListener('click', function() {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+        });
+
+        // 3. Command palette
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('cmdPaletteModal');
+            const input = document.getElementById('cmdPaletteInput');
+            const resultsContainer = document.getElementById('cmdPaletteResults');
+            const loadingIndicator = document.getElementById('cmdPaletteLoading');
+            const clearBtn = document.getElementById('cmdPaletteClear');
+            const triggerBtn = document.getElementById('navCmdSearchBtn');
+
+            let searchTimeout = null;
+            let selectedIndex = -1;
+
+            function openPalette() {
+                if (!modal) return;
+                modal.style.display = 'flex';
+                requestAnimationFrame(() => {
+                    modal.classList.add('show');
+                    input.focus();
+                });
+                if (!input.value.trim()) fetchResults('');
+            }
+
+            function closePalette() {
+                if (!modal) return;
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                    if (input) input.value = '';
+                    if (clearBtn) clearBtn.style.display = 'none';
+                }, 250);
+            }
+
+            if (triggerBtn) triggerBtn.addEventListener('click', openPalette);
+
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+                    e.preventDefault();
+                    if (modal && modal.classList.contains('show')) {
+                        closePalette();
+                    } else {
+                        openPalette();
+                    }
+                } else if (e.key === 'Escape' && modal && modal.classList.contains('show')) {
+                    e.preventDefault();
+                    closePalette();
+                }
+            });
+
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) closePalette();
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function() {
+                    input.value = '';
+                    clearBtn.style.display = 'none';
+                    input.focus();
+                    fetchResults('');
+                });
+            }
+
+            if (input) {
+                input.addEventListener('input', function() {
+                    const q = input.value.trim();
+                    if (clearBtn) clearBtn.style.display = q ? 'block' : 'none';
+                    if (searchTimeout) clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => fetchResults(q), 180);
+                });
+
+                input.addEventListener('keydown', function(e) {
+                    const items = resultsContainer.querySelectorAll('.cmd-item');
+                    if (items.length === 0) return;
+
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        selectedIndex = (selectedIndex + 1) % items.length;
+                        updateActiveItem(items);
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+                        updateActiveItem(items);
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (selectedIndex >= 0 && items[selectedIndex]) {
+                            items[selectedIndex].click();
+                        } else if (input.value.trim()) {
+                            window.location.href = `/libros/?q=${encodeURIComponent(input.value.trim())}`;
+                        }
+                    }
+                });
+            }
+
+            function updateActiveItem(items) {
+                items.forEach((item, idx) => {
+                    if (idx === selectedIndex) {
+                        item.classList.add('active');
+                        item.scrollIntoView({ block: 'nearest' });
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+            }
+
+            function fetchResults(q) {
+                if (loadingIndicator) loadingIndicator.style.display = 'block';
+                if (resultsContainer) resultsContainer.style.opacity = '0.5';
+
+                fetch(`/api/quick-search/?q=${encodeURIComponent(q)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (loadingIndicator) loadingIndicator.style.display = 'none';
+                        if (resultsContainer) resultsContainer.style.opacity = '1';
+                        renderResults(data, q);
+                    })
+                    .catch(err => {
+                        if (loadingIndicator) loadingIndicator.style.display = 'none';
+                        if (resultsContainer) resultsContainer.style.opacity = '1';
+                    });
+            }
+
+            function renderResults(data, q) {
+                selectedIndex = -1;
+                const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[character]));
+                q = escapeHtml(q);
+                data = {
+                    shortcuts: (data.shortcuts || []).map(item => Object.fromEntries(Object.entries(item).map(([key, value]) => [key, escapeHtml(value)]))),
+                    books: (data.books || []).map(item => Object.fromEntries(Object.entries(item).map(([key, value]) => [key, escapeHtml(value)])))
+                };
+                let html = '';
+
+                if (data.shortcuts && data.shortcuts.length > 0) {
+                    html += `<div class="cmd-palette-section-title">${q ? 'Secciones y Atajos' : 'Acceso Rápido'}</div>`;
+                    data.shortcuts.forEach(s => {
+                        html += `
+                            <a href="${s.url}" class="cmd-item">
+                                <div class="cmd-item-icon"><i class="${s.icon}"></i></div>
+                                <div class="cmd-item-details">
+                                    <div class="cmd-item-title">${s.title}</div>
+                                    <div class="cmd-item-desc">${s.desc}</div>
+                                </div>
+                                <span class="cmd-item-badge">${s.category}</span>
+                            </a>
+                        `;
+                    });
+                }
+
+                if (data.books && data.books.length > 0) {
+                    html += `<div class="cmd-palette-section-title mt-2">Libros Coincidentes</div>`;
+                    data.books.forEach(b => {
+                        const thumb = b.portada ? `<img src="${b.portada}" class="cmd-item-thumb" alt="${b.titulo}">` : `<div class="cmd-item-icon"><i class="iconoir-book"></i></div>`;
+                        html += `
+                            <a href="${b.url}" class="cmd-item">
+                                ${thumb}
+                                <div class="cmd-item-details">
+                                    <div class="cmd-item-title">${b.titulo}</div>
+                                    <div class="cmd-item-desc">${b.autor} • <span class="text-accent">${b.genero}</span></div>
+                                </div>
+                                <span class="cmd-item-badge text-success">${b.precio}</span>
+                            </a>
+                        `;
+                    });
+                }
+
+                if (!html) {
+                    html = `
+                        <div class="text-center py-4 text-muted">
+                            <i class="iconoir-search fa-2x mb-2 d-block opacity-50"></i>
+                            <div class="small fw-semibold">No se encontraron resultados para "${q}"</div>
+                            <div class="small text-muted mt-1">Presiona Enter para buscar en todo el catálogo.</div>
+                        </div>
+                    `;
+                }
+
+                resultsContainer.innerHTML = html;
+            }
+        });
+
+        // 4. Cookies
+        (function() {
+            function getCookie(name) {
+                let matches = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + "=([^;]*)" ));
+                return matches ? decodeURIComponent(matches[1]) : undefined;
+            }
+
+            function setCookie(name, value, days) {
+                let expires = "";
+                if (days) {
+                    let date = new Date();
+                    date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+                    expires = "; expires=" + date.toUTCString();
+                }
+                document.cookie = name + "=" + (value || "") + expires + "; path=/; SameSite=Lax";
+            }
+
+            function checkCookieConsent() {
+                const consentStorage = localStorage.getItem('litmate_cookies_consent');
+                const consentCookie = getCookie('litmate_cookies_consent');
+                if (!consentStorage && !consentCookie) {
+                    const banner = document.getElementById('cookieConsentBanner');
+                    if (banner) {
+                        banner.style.display = 'block';
+                        setTimeout(() => banner.classList.add('show'), 300);
+                    }
+                }
+            }
+
+            function dismissBanner(consentValue) {
+                localStorage.setItem('litmate_cookies_consent', consentValue);
+                setCookie('litmate_cookies_consent', consentValue, 365);
+                const banner = document.getElementById('cookieConsentBanner');
+                if (banner) {
+                    banner.classList.remove('show');
+                    setTimeout(() => banner.style.display = 'none', 500);
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                checkCookieConsent();
+                const btnAccept = document.getElementById('btnAcceptCookies');
+                const btnReject = document.getElementById('btnRejectCookies');
+                if (btnAccept) btnAccept.addEventListener('click', () => dismissBanner('accepted'));
+                if (btnReject) btnReject.addEventListener('click', () => dismissBanner('necessary'));
+            });
+        })();
+    </script>
+
+    <!-- CARGA CONDICIONAL DEL SCRIPT DEL WIDGET FLOTANTE -->
+    <script src="{% static 'js/litmate_safe.js' %}?v=chat-cierre"></script>
+    {% if reader_accounts_enabled %}<script src="{% static 'js/reader-transport.js' %}?v=chat-heading-2"></script>
+    <script defer src="{% static 'js/reader-library.js' %}?v=20261111-1" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}"></script>{% endif %}
+    {% if request.path != '/chat/' and request.path != '/chatbot/' %}
+    <script src="{% static 'js/floating_chat.js' %}?v=chat-cierre"></script>
+    {% endif %}
+
+    <script defer src="{% static 'js/reader-presence.js' %}?v=20261111-1"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

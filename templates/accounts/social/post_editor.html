@@ -1,0 +1,40 @@
+{% extends 'accounts/social/frame.html' %}
+{% block social_content %}
+<div class="lm-narrow lm-stack">
+    <div><a href="{% url 'perfil' %}">Volver a mi cuenta</a><h1>{% if entry %}Editar reseña{% else %}Nueva reseña{% endif %}</h1></div>
+    <section class="lm-panel">
+        <form class="lm-form" method="get" data-review-search>
+            <div class="lm-field"><label for="book-search">Buscar un libro por título, autor o ISBN</label>
+                <div class="lm-search-row"><input type="search" id="book-search" name="q" value="{{ search_term }}" minlength="2" maxlength="80" required>
+                    <button class="lm-btn" type="submit">Buscar</button></div>
+            </div>
+        </form>
+        <p data-search-status role="status"></p>
+        {% include 'accounts/social/review_search.html' %}
+    </section>
+    <form class="lm-panel lm-form" method="post" data-submit-once>
+        {% csrf_token %}{{ form.non_field_errors }}{{ form.submission_id }}{{ form.catalogue_id }}{{ form.catalogue_id.errors }}
+        <div>
+            <p data-book-selected role="status">{% if selected %}Libro seleccionado · {{ selected.titulo }} · {{ selected.autores }}{% else %}Selecciona un libro para continuar{% endif %}</p>
+            <div data-selected-cover{% if not selected %} hidden{% endif %}>
+                {% if selected %}{% include 'accounts/social/book_card.html' with book=selected %}{% endif %}
+            </div>
+            <a class="lm-btn lm-small" href="?libro=ninguno{% if search_term %}&amp;q={{ search_term|urlencode }}{% endif %}" data-choose-book="" data-book-label=""{% if not selected %} hidden{% endif %}>Quitar libro</a>
+        </div>
+        {% if not profile_is_public %}<p class="lm-notice" id="review-privacy">Tu perfil es privado. Puedes guardar la reseña para ti. Para compartirla, <a href="{% url 'social_edit_profile' %}#privacidad">habilita tu perfil público</a>.</p>{% endif %}
+        {% include 'accounts/social/field.html' with field=form.rating %}
+        <p class="lm-muted">Selecciona un libro, valora de 1 a 5 estrellas y escribe tu reseña. Puedes comentar temas sensibles de la obra. Evita los insultos dirigidos a otras personas.</p>
+        {% include 'accounts/social/field.html' with field=form.body %}
+        {% include 'accounts/social/field.html' with field=form.visibility %}
+        <p class="lm-muted lm-small">Solo las reseñas públicas aparecen en Recientes. Para compartir una reseña, habilita tu <a href="{% url 'social_edit_profile' %}">perfil público</a>.</p>
+        {% include 'accounts/social/field.html' with field=form.spoiler %}
+        {% include 'accounts/social/field.html' with field=form.allow_comments %}
+        <div><button class="lm-btn lm-primary">{% if entry %}Guardar cambios{% else %}Publicar{% endif %}</button></div>
+    </form>
+    {% if entry %}<form class="lm-panel lm-form" method="post" action="{% url 'social_delete_post' entry.pk %}">{% csrf_token %}
+        <h2>Eliminar reseña</h2>
+        <label class="lm-check"><input type="checkbox" name="confirm" value="yes" required> Confirmo que quiero eliminarla.</label>
+        <div><button class="lm-btn lm-danger">Eliminar reseña</button></div>
+    </form>{% endif %}
+</div>
+{% endblock %}

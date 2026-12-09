@@ -1,0 +1,80 @@
+<div id="research-activity">
+{% if research.available %}
+    <p>{% if research.paused %}Investigador pausado{% elif research.active %}En ejecución{% else %}En espera{% endif %}
+        · Datos consultados a las {{ research.refreshed|time:"H:i:s" }}.
+        {% if research.received %} Última tarea {{ research.received|date:"d/m H:i:s" }}.{% endif %}
+    </p>
+    <div class="research-indicators">
+        <div class="research-card">Obras en investigación<strong>{{ research.works }}</strong><small>{{ research.authors }} autores distintos</small></div>
+        <div class="research-card">Obras con trama<strong>{{ research.narrative }}</strong><small>{{ research.plots }} tramas importadas; {{ research.bound }} obras vinculadas al corpus</small></div>
+        <div class="research-card">Tareas pendientes<strong>{{ research.queue.pending|default:0 }}</strong><small>{{ research.queue.done|default:0 }} completadas · {{ research.queue.review|default:0 }} en revisión</small></div>
+        <div class="research-card">Traducciones revisadas<strong>{{ research.translations.reviewed|default:0 }}</strong><small>{{ research.translations.pending|default:0 }} por traducir · {{ research.translations.draft|default:0 }} borradores</small></div>
+    </div>
+    <div class="research-grid">
+        <section class="research-card">
+            <h2>Cobertura</h2>
+            <label class="research-meter"><span>Tramas con obra identificada</span><strong>{{ research.coverage }} %</strong><progress value="{{ research.narrative }}" max="{{ research.works }}"></progress></label>
+            <ul>
+                <li>{{ research.genres }} obras del corpus con géneros identificados.</li>
+                <li>{{ research.verified_years }} obras con año obtenido por el investigador.</li>
+                <li>{{ research.characters }} obras con rol narrativo explícito de un personaje.</li>
+                <li>{{ research.full_texts }} originales autorizados analizados por secciones · {{ research.sections }} secciones.</li>
+                <li>{{ research.indexed_events }} pasajes con acciones y {{ research.indexed_relations }} con relaciones explícitas.</li>
+                <li>{{ research.representations.synopsis|default:0 }} obras con sinopsis respaldada en el original.</li>
+                <li>{{ research.representations.timeline|default:0 }} obras con cronología revisada.</li>
+            </ul>
+            {% for item in research.active %}<p>{{ item.title }} · {% if item.topic == 'publication' %}año de publicación{% else %}trama{% endif %}</p>{% endfor %}
+        </section>
+        <section class="research-card">
+            <h2>Proveedores · últimas 24 horas</h2>
+            <div class="research-scroll"><table><thead><tr><th>Proveedor</th><th>Resultado</th><th>Tareas</th></tr></thead><tbody>
+                {% for item in research.providers %}<tr><td>{{ item.provider }}</td><td>{{ item.outcome }}</td><td>{{ item.count }}</td></tr>
+                {% empty %}<tr><td colspan="3">Aún no hay actividad en este período.</td></tr>{% endfor %}
+            </tbody></table></div>
+            <p>{{ research.retries }} reintentos acumulados.</p>
+        </section>
+        <section class="research-card">
+            <h2>Evidencia incorporada recientemente</h2>
+            <ul class="research-recent">{% for item in research.recent %}
+                <li><a href="{% url 'operations:knowledge_research' %}?obra={{ item.id|urlencode }}#research-sources">{{ item.title }}</a> · {{ item.author }} · {% if item.topic == 'publication' %}año{% else %}trama{% endif %} · {{ item.at|date:"d/m H:i" }}</li>
+            {% empty %}<li>No hay evidencia incorporada todavía.</li>{% endfor %}</ul>
+        </section>
+        <section class="research-card" id="research-translations">
+            <h2>Tramas en español</h2>
+            <p>{{ research.translations.running|default:0 }} en curso · {{ research.translations.review|default:0 }} requieren revisión.
+                {{ research.approved_hour }} aprobadas en la última hora.</p>
+            <ul class="research-recent">{% for item in research.translated %}<li>{{ item.title }} · {{ item.author }}</li>
+            {% empty %}<li>Todavía no hay traducciones revisadas.</li>{% endfor %}</ul>
+        </section>
+    </div>
+    {% if research.graph %}<section class="research-card">
+        <h2>Grafo narrativo por edición</h2>
+        <table><thead><tr><th>Evidencia</th><th>Pasajes</th><th>Ediciones</th></tr></thead><tbody>
+        {% for item in research.graph %}
+        <tr><td>{% if item.predicate == 'kinship:nominal' %}Parentesco
+            {% elif item.predicate == 'social' %}Interacción
+            {% elif item.predicate == 'location' %}Lugar asociado a una acción
+            {% else %}Participación en una acción{% endif %}</td><td>{{ item.edges }}</td><td>{{ item.works }}</td></tr>
+        {% endfor %}</tbody></table>
+    </section>{% endif %}
+    <section class="research-card">
+        <h2>Productividad</h2>
+        <p>Argumentos con vector en MySQL {{ research.semantic_indexed }} / {{ research.semantic_total }}.
+            Última hora {{ research.semantic_hour }}. Últimas 24 horas {{ research.semantic_day }}.</p>
+        {% if research.library_total %}<label class="research-meter">
+            <span>Fragmentos de originales con vector</span>
+            <strong>{{ research.library_indexed }} / {{ research.library_total }}</strong>
+            <progress value="{{ research.library_indexed }}" max="{{ research.library_total }}"></progress>
+        </label><p>Fragmentos indexados en la última hora {{ research.library_hour }}.</p>{% endif %}
+        <p>Originales analizados en la última hora {{ research.analyzed_hour }}.</p>
+        <details open><summary>Por hora (UTC)</summary>
+            {% include "admin/native_knowledge_productivity.html" with records=research.hourly %}
+        </details>
+        <details><summary>Por día (UTC)</summary>
+            {% include "admin/native_knowledge_productivity.html" with records=research.daily %}
+        </details>
+    </section>
+{% else %}
+    <p role="status">Los datos del investigador MySQL no están disponibles ahora.</p>
+{% endif %}
+</div>

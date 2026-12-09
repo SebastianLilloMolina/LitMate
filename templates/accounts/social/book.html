@@ -1,0 +1,19 @@
+{% extends 'accounts/social/frame.html' %}
+{% block social_content %}
+<div class="lm-narrow lm-stack">
+    <a href="{% url 'buscar_libros' %}">Explorar el catálogo</a><h1>Ficha del libro</h1>
+    <section class="lm-panel lm-stack">
+        {% include 'accounts/social/book_card.html' %}
+        {% if synopsis %}<p class="lm-prewrap">{{ synopsis }}</p>{% endif %}
+        {% if synopsis and synopsis_source %}<a href="{{ synopsis_source }}" rel="noopener noreferrer">Fuente de la sinopsis</a>{% endif %}
+        {% if user.is_authenticated %}<div><a class="lm-btn lm-primary" href="{% url 'social_new_post' %}?libro={{ book.catalogue_id }}">Escribir una reseña</a></div>{% endif %}
+    </section>
+    <section class="lm-stack" aria-labelledby="book-review-heading">
+        <h2 id="book-review-heading">Reseñas de esta ficha</h2>
+        {% if review_total %}<p><strong>{{ review_average|floatformat:1 }}/5</strong> · {{ review_total }} {{ review_total|pluralize:"valoración,valoraciones" }}</p>
+        {% else %}<p class="lm-muted">Aún no hay valoraciones públicas de esta ficha.</p>{% endif %}
+        {% for post in posts %}{% include 'accounts/social/post_card.html' with omit_linked_book=True %}{% endfor %}
+        {% include 'accounts/social/page_links.html' with page_obj=posts %}
+    </section>
+</div>
+{% endblock %}

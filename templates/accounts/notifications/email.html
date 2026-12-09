@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{{ title }}</title>
+</head>
+<body style="margin:0;background:#121110;color:#f8f2e7;font-family:Arial,sans-serif;font-size:16px;line-height:1.55">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#121110">
+  <tr><td align="center" style="padding:18px 10px">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#1d1a16"
+           style="max-width:600px;border:1px solid #514634;border-radius:14px;color:#f8f2e7">
+      <tr><td align="center" style="padding:19px 16px;border-bottom:1px solid #514634">
+        <img src="{{ origin }}/static/assets/img/litmate-navbar-logo.png" width="124" alt="LitMate"
+             style="display:block;width:124px;max-width:100%;height:auto;margin:auto;color:#dec183;font-size:24px;font-weight:bold">
+      </td></tr>
+      <tr><td style="padding:24px 18px">
+        <h1 style="margin:0 0 18px;text-align:center;font-size:24px;line-height:1.25;color:#f7e5bf">{{ title }}</h1>
+        <p style="margin:0 0 10px">Hola, {{ name }}.</p>
+        <p style="margin:0 0 18px">{{ description }}</p>
+        {% if details %}
+        <table width="100%" cellpadding="8" cellspacing="0" style="border:1px solid #625235;border-radius:8px">
+          {% for label, value in details %}
+          <tr><th scope="row" align="left" style="font-weight:normal;color:#e0d3bc">{{ label }}</th>
+          <td align="right" style="font-weight:bold;color:#fff4d9">{{ value }}</td></tr>
+          {% endfor %}
+        </table>
+        {% endif %}
+        {% if quote %}
+        <div style="padding:12px 14px;border-left:3px solid #b39658;background:#29251f;border-radius:6px;overflow-wrap:anywhere">
+          <strong>{{ quote_author }}</strong><br>{{ quote }}
+        </div>
+        {% endif %}
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:20px">
+          <tr><td align="center" bgcolor="#dfc180" style="border-radius:22px">
+            <a href="{{ url }}" style="display:block;padding:12px 16px;color:#211809;text-decoration:none;font-weight:bold">{{ action }}</a>
+          </td></tr>
+        </table>
+        {% if subscription_url or verify_url or optional %}
+        <p style="margin:14px 0 0;text-align:center;font-size:14px">
+          {% if subscription_url %}<a href="{{ subscription_url }}" style="color:#f0ce8e">Mi suscripción</a>{% endif %}
+          {% if verify_url %}<a href="{{ verify_url }}" style="color:#f0ce8e">Verificar mi correo</a>{% endif %}
+          {% if optional %}<a href="{{ origin }}{% url 'reader_notification_preferences' %}" style="color:#f0ce8e">Preferencias de correo</a>{% endif %}
+        </p>
+        {% endif %}
+      </td></tr>
+      <tr><td align="center" style="padding:15px 12px;border-top:1px solid #514634;font-size:14px;color:#e0d3bc">
+        LitMate · Descubre tu próxima historia · <a href="{{ origin }}/" style="color:#f0ce8e">litmate.cl</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

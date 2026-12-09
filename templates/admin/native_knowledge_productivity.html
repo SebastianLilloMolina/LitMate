@@ -1,0 +1,8 @@
+<div class="research-scroll"><table>
+    <thead><tr><th>Período</th><th>Procesadas</th><th>Evidencia nueva</th><th>Reverificadas</th></tr></thead>
+    <tbody>{% for row in records %}<tr>
+        <td>{{ row.time }}</td><td>{{ row.attempts }}</td>
+        <td><progress value="{{ row.enriched }}" max="{{ row.attempts }}" aria-label="{{ row.enriched }} tareas con evidencia nueva de {{ row.attempts }}"></progress> {{ row.enriched }}</td>
+        <td>{{ row.reverified }}</td>
+    </tr>{% empty %}<tr><td colspan="4">Todavía no hay tareas registradas en este período.</td></tr>{% endfor %}</tbody>
+</table></div>

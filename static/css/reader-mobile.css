@@ -1,0 +1,69 @@
+/* Se incluye sólo en el nuevo perfil; el escritorio conserva sus reglas. */
+#reader-quota, #reader-actions { overflow-wrap: anywhere; font-size: .95rem; }
+.lm-reader-chat { scroll-behavior: auto !important; }
+#reader-quota { color: #3b2818; }
+html.dark-mode #reader-quota { color: #f0e7d7; }
+.lm-reader-chat #chat-body-page { scroll-behavior: auto !important; overflow-anchor: auto; }
+.lm-chat-heading {
+    --heading-bg: #f9f1e4; --heading-color: #302312; --heading-muted: #65533a;
+    --heading-border: #d9c8aa; --heading-hover: #f1e3c8;
+    position: relative; z-index: 2; flex: 0 0 auto; flex-wrap: nowrap; justify-content: flex-start;
+    background: var(--heading-bg); color: var(--heading-color); border-color: var(--heading-border);
+    gap: .65rem; padding: .55rem .75rem; min-width: 0;
+}
+html.dark-mode .lm-chat-heading {
+    --heading-bg: #241f19; --heading-color: #f6eddd; --heading-muted: #d2c2a8;
+    --heading-border: #4d4130; --heading-hover: #393025;
+}
+.lm-chat-heading a { color: inherit; text-decoration: none; }
+.lm-chat-heading-avatar { display: block; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid var(--heading-border); }
+.lm-chat-heading-avatar.is-speaking { outline: 2px solid #c6a765; outline-offset: 2px; }
+.lm-chat-heading-identity { min-width: 0; flex: 1; display: grid; gap: .15rem; font-family: Inter, sans-serif; }
+.lm-chat-heading-identity strong { font-size: 1.15rem; line-height: 1.15; }
+.lm-chat-heading-identity span { color: var(--heading-muted); font-size: .78rem; }
+.lm-chat-back, .lm-chat-menu summary { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 9px; cursor: pointer; }
+.lm-chat-menu summary { list-style: none; }
+.lm-chat-menu summary::-webkit-details-marker { display: none; }
+.lm-chat-heading :is(a, summary, button):focus-visible { outline: 2px solid #a77a35; outline-offset: -2px; }
+.lm-chat-heading :is(a, summary, button):hover { background: var(--heading-hover); }
+.lm-chat-menu-actions { position: absolute; right: .5rem; top: calc(100% - .3rem); min-width: min(14rem, 100% - 1rem); padding: .35rem; border: 1px solid var(--heading-border); background: var(--heading-bg); border-radius: 10px; box-shadow: 0 8px 22px #0003; }
+.lm-chat-menu-actions :is(a, button) { display: flex; align-items: center; width: 100%; text-align: left; min-height: 44px; padding: .5rem .7rem; border: 0; border-radius: 6px; color: inherit; font: inherit; }
+#chat-footer-page #reader-quota { padding: 0 .1rem; margin: 0 0 .4rem; }
+@media (max-width: 991px), (max-height: 500px) and (max-width: 1023px) {
+    .lm-reader-chat .lm-chat-masthead { display: none; }
+    .lm-reader-chat .lm-chat-shell { margin: 0 auto 1rem !important; padding: calc(var(--lm-chat-nav-height, 64px) + 8px) 8px 0; }
+    .lm-reader-chat .lm-chat-shell > .row { margin-left: 0; margin-right: 0; }
+    .lm-reader-chat .lm-chat-shell > .row > div { padding: 0; }
+    .lm-reader-chat footer a { white-space: normal; overflow-wrap: anywhere; }
+    .lm-reader-chat #chat-container {
+        display: flex; flex-direction: column; width: 100%; min-width: 0;
+        height: max(205px, calc(var(--lm-viewport-height, 100dvh) - var(--lm-chat-nav-height, 64px) - 14px));
+        min-height: 0; max-height: none; overflow: hidden;
+    }
+    .lm-reader-chat #chat-character-page {
+        display: none;
+    }
+    .lm-reader-chat #chat-main-page { display: flex; flex: 1; min-height: 0; min-width: 0; width: 100%; }
+    .lm-reader-chat #chat-body-page { flex: 1; min-height: 0; max-height: none !important; padding: 10px; overscroll-behavior: contain; }
+    .lm-reader-chat .chat-message { max-width: 100%; min-width: 0; overflow-wrap: anywhere; font-size: 1rem; }
+    .lm-reader-chat #chat-footer-page { padding: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); flex-shrink: 0; }
+    .lm-reader-chat #chat-form { display: flex; gap: 5px; min-width: 0; padding: 0; }
+    .lm-reader-chat #chat-input { width: 0; min-width: 0; flex: 1; font-size: 16px; padding: 10px; }
+    .lm-reader-chat #chat-form button { width: 44px; height: 44px; min-width: 44px; flex-shrink: 0; margin: 0; }
+    .lm-reader-chat .tts-volume-wrapper { flex-shrink: 0; margin-right: 0 !important; }
+    .lm-reader-chat .lm-chat-books-grid { grid-template-columns: minmax(0, 1fr); }
+    .lm-reader-chat .lm-chat-book-card { min-width: 0; padding: 10px; }
+    .lm-reader-chat .lm-chat-book-title { overflow-wrap: anywhere; }
+    .lm-reader-chat .lm-chat-book-links { flex-wrap: wrap; }
+    .lm-reader-chat #reader-quota, .lm-reader-chat #reader-actions { padding: 0; margin-bottom: 6px !important; font-size: .8rem; }
+    .lm-reader-chat #reader-actions .btn { font-size: .8rem; padding: 5px; }
+    .lm-reader-chat #floating-chat-wrapper { display: none; }
+    .lm-reader-chat #cookieConsentBanner { max-width: calc(100vw - 16px); }
+    .lm-reader-chat .cookie-banner-actions { flex-wrap: wrap; min-width: 0; }
+    .lm-reader-chat .cookie-banner-actions button { min-width: 0; flex: 1 1 100px; white-space: normal; }
+}
+@media (max-height: 500px) and (max-width: 1023px) {
+    .lm-reader-chat .lm-chat-heading { gap: .45rem; padding: .25rem .5rem; }
+    .lm-reader-chat .lm-chat-heading-avatar { width: 40px; height: 40px; flex-basis: 40px; }
+    .lm-reader-chat #chat-footer-page { padding: 5px 8px; }
+}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sobre Nosotros - LitMate{% endblock %}
+
+{% block content %}
+<header class="masthead" style="background-image: url({% static 'assets/img/about-bg.jpg' %})">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="page-heading">
+                    <h1>Sobre Nosotros</h1>
+                    <span class="subheading">Conectando la pasión por la lectura con el poder de la tecnología</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="mb-5">
+    <div class="container px-4 px-lg-5 py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <p class="lead mb-4 about-lead">
+                    Nuestro proyecto nace con la misión de <strong>conectar lectores de todo el mundo</strong>
+                    con la información más completa y actualizada sobre libros, autores y tendencias literarias.
+                </p>
+                <p class="mb-4 about-paragraph">
+                    Creamos esta plataforma como un emprendimiento tecnológico que
+                    combina <strong>gestión de información literaria</strong> con <strong>inteligencia artificial</strong>.
+                    A través de un chatbot innovador, ayudamos a los usuarios a descubrir nuevas lecturas
+                    según sus gustos, encontrar libros a partir de recuerdos o descripciones, y acceder a datos
+                    complementarios de autores y géneros.
+                </p>
+                <p class="mb-4 about-paragraph">
+                    Además, integramos un <strong>módulo de enlaces externos</strong> a diversas librerías en línea,
+                    facilitando la comparación de precios y la compra directa de los títulos que más te interesen.
+                    De esta forma, no solo centralizamos la información, sino que <strong>creamos un puente
+                    entre la exploración literaria y la adquisición del libro</strong>.
+                </p>
+                <div class="about-mission-card">
+                    <h5>Nuestra Finalidad</h5>
+                    <p>
+                        Democratizar el acceso a la lectura, simplificar el hallazgo de títulos descatalogados o difíciles de recordar y ofrecer la mejor experiencia digital a los amantes de los libros.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="mx-auto plan-hero-divider">
+
+    <section class="py-5" id="team">
+        <div class="container px-4 px-lg-5">
+            <h2 class="text-center mb-4">Nuestro equipo</h2>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3"><article class="lm-team-member"><h3>René Muñoz</h3><p>Frontend y experiencia de usuario. Diseño de interfaces adaptables y navegación de la plataforma.</p></article></div>
+                <div class="col-md-6 col-lg-3"><article class="lm-team-member"><h3>Benjamin Toro</h3><p>Desarrollo full-stack e inteligencia artificial. Integración del asistente literario y los módulos de LitMate.</p></article></div>
+                <div class="col-md-6 col-lg-3"><article class="lm-team-member"><h3>Sebastian Lillo</h3><p>Backend y servicios bibliográficos. Búsqueda de libros e integración de datos del catálogo.</p></article></div>
+                <div class="col-md-6 col-lg-3"><article class="lm-team-member"><h3>Juan Pablo Molina</h3><p>Seguridad y calidad. Revisión de accesos, validaciones y funcionamiento de la plataforma.</p></article></div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

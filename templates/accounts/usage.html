@@ -1,0 +1,7 @@
+{% load tz %}
+{% if usage %}
+<div class="my-3" role="status">
+  <p>{{ usage.plan }}: {{ usage.usadas }} utilizadas · {% if usage.es_ilimitado %}Sin límite diario{% else %}{{ usage.restantes }} disponibles{% endif %}.</p>
+  {% if next_reset %}<p>Próxima renovación de la cuota: <time datetime="{{ next_reset|timezone:'America/Santiago'|date:'c' }}">{{ next_reset|timezone:'America/Santiago'|date:'d/m/Y H:i' }}</time> (America/Santiago).</p>{% endif %}
+</div>
+{% elif usage_error %}<p role="status">{{ usage_error }}</p>{% endif %}

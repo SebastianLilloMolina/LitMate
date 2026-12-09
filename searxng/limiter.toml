@@ -1,0 +1,4 @@
+# Only the reverse proxy in this container's shared network namespace can
+# reach the loopback listener. It replaces client-supplied forwarding headers.
+[botdetection]
+trusted_proxies = ["127.0.0.1/32"]

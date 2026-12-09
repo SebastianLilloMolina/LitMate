@@ -1,0 +1,16 @@
+{{ title }}
+
+Hola, {{ name }}.
+
+{{ description }}
+{% for label, value in details %}{{ label }}: {{ value }}
+{% endfor %}
+{% if quote %}{{ quote_author }}
+{{ quote }}
+
+{% endif %}{{ action }} {{ url }}
+{% if subscription_url %}Mi suscripción {{ subscription_url }}{% endif %}
+{% if verify_url %}Verificar mi correo {{ verify_url }}{% endif %}
+{% if optional %}Preferencias de correo {{ origin }}{% url 'reader_notification_preferences' %}{% endif %}
+
+LitMate · {{ origin }}

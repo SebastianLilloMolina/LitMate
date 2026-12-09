@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/litmate-operations.css' %}">{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content %}
+<div class="lm-operations">
+    <nav aria-label="Áreas de administración" class="lm-operations-grid">
+        {% for card in cards %}
+        <a class="lm-operations-card" href="{{ card.url }}">
+            <span class="lm-operations-icon" aria-hidden="true">{{ card.glyph }}</span>
+            <strong>{{ card.label }}</strong>
+            <span class="lm-operations-description">{{ card.description }}</span>
+            {% if card.metric %}<span class="lm-operations-count">{{ card.metric }} <strong>{{ card.count }}</strong></span>{% endif %}
+        </a>
+        {% empty %}
+        <p>Tu cuenta todavía no tiene áreas asignadas en este panel.</p>
+        {% endfor %}
+    </nav>
+    {% if app_list %}<details class="lm-operations-more"><summary>Todos los registros disponibles</summary>
+        {% include "admin/app_list.html" with app_list=app_list show_changelinks=False %}
+    </details>{% endif %}
+</div>
+{% endblock %}

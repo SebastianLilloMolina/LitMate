@@ -1,0 +1,47 @@
+use_default_settings:
+  engines:
+    keep_only:
+      - openlibrary
+      - mwmbl
+
+general:
+  instance_name: "LitMate búsqueda local"
+
+server:
+  bind_address: "127.0.0.1"
+  port: 8081
+  limiter: false
+  public_instance: false
+  image_proxy: false
+
+search:
+  safe_search: 1
+  autocomplete: ""
+  ban_time_on_fail: 25
+  max_ban_time_on_fail: 600
+  suspended_times:
+    SearxEngineAccessDenied: 86400
+    SearxEngineCaptcha: 86400
+    SearxEngineTooManyRequests: 3600
+  formats:
+    - html
+    - json
+
+preferences:
+  lock:
+    - autocomplete
+
+engines:
+  - name: openlibrary
+    engine: litmate_openlibrary
+    categories: [general, books]
+    disabled: false
+    timeout: 3.5
+  - name: mwmbl
+    disabled: false
+    timeout: 3.0
+
+outgoing:
+  request_timeout: 3.5
+  max_request_timeout: 4.5
+  retries: 0

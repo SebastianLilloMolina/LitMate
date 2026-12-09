@@ -1,0 +1,13 @@
+<div class="lm-stack" data-review-keys="{% for post in posts %}{{ post.pk }}:{{ post.edited_at|date:"U.u" }}:{{ post.like_count }}:{{ post.comment_count }}:{{ post.viewer_likes|yesno:"1,0,0" }} {% endfor %}"
+     {% if posts.number == 1 %}data-review-feed="{% url 'social_feed' %}?ver={{ feed_scope }}&amp;fragment=1"{% endif %}>
+    {% for post in posts %}
+        {% include 'accounts/social/post_card.html' %}
+    {% empty %}
+        <section class="lm-panel lm-empty">
+            <h2>{% if feed_scope == 'seguidos' %}Aún no hay reseñas de tus seguidos{% else %}Aún no hay reseñas públicas{% endif %}</h2>
+            <p class="lm-muted">{% if feed_scope == 'seguidos' %}Las reseñas compartidas por los lectores que sigues aparecerán aquí.{% else %}Selecciona un libro, valora de 1 a 5 estrellas y comparte tu reseña.{% endif %}</p>
+            {% if user.is_authenticated %}<a class="lm-btn lm-primary" href="{% url 'social_new_post' %}">Escribir una reseña</a>{% else %}<a class="lm-btn lm-primary" href="{% url 'login' %}">Iniciar sesión para reseñar</a>{% endif %}
+        </section>
+    {% endfor %}
+    {% if feed_scope == 'seguidos' %}{% include 'accounts/social/page_links.html' with page_obj=posts query_prefix='ver=seguidos&' %}{% else %}{% include 'accounts/social/page_links.html' with page_obj=posts query_prefix='ver=recientes&' %}{% endif %}
+</div>

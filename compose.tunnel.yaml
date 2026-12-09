@@ -1,0 +1,11 @@
+﻿services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/cloudflare_token"]
+    network_mode: service:app
+    depends_on:
+      nginx:
+        condition: service_started
+    volumes:
+      - "${LITMATE_TUNNEL_TOKEN_FILE:?Configura un archivo privado de token}:/run/secrets/cloudflare_token:ro"

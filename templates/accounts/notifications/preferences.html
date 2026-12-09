@@ -1,0 +1,18 @@
+{% extends 'accounts/social/frame.html' %}
+{% block social_content %}
+<div class="lm-narrow lm-stack"><a href="{% url 'reader_notifications' %}">Volver a notificaciones</a>
+<h1>Preferencias de correo</h1>
+<section class="lm-panel lm-stack"><h2>Verificación de correo</h2>
+{% if address.verified_at %}<p>Correo verificado.</p>
+{% elif address and email_available %}<p>Verifica tu correo para recibir los avisos en tu bandeja de entrada.</p>
+<form method="post" action="{% url 'reader_email_resend' %}">{% csrf_token %}<button class="lm-btn">Solicitar enlace de verificación</button></form>
+{% else %}<p>La verificación por correo no está disponible para esta cuenta.</p>{% endif %}
+</section>
+<form class="lm-panel lm-form" method="post">{% csrf_token %}
+  <fieldset class="lm-stack"><legend>Correos opcionales</legend>
+  {% for key, label in topics %}<label class="lm-check"><input type="checkbox" name="topics" value="{{ key }}"{% if key in selected %} checked{% endif %}> {{ label }}</label>{% endfor %}
+  </fieldset>
+  <p>Los avisos de seguridad, moderación y suscripciones se gestionan aparte.</p>
+  <div><button class="lm-btn lm-primary">Guardar preferencias</button></div>
+</form></div>
+{% endblock %}

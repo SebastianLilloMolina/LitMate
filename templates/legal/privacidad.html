@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Política de Privacidad - LitMate{% endblock %}
+
+{% block content %}
+<!-- Header Minimalista -->
+<header class="masthead mb-0 legal-header" style="background-image: url('{% static "assets/img/about-bg.jpg" %}');">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 text-center">
+                <div class="page-heading">
+                    <span class="text-uppercase small tracking-wider text-white-50 d-block mb-1 legal-header-tag">Centro Legal &bull; LitMate</span>
+                    <h1 class="fs-1 fw-bold mb-2">Política de Privacidad</h1>
+                    <span class="subheading fs-6 text-white-50">Tratamiento, seguridad y protección de tus datos personales</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Navegación Rápida entre Documentos -->
+<div class="border-bottom bg-white sticky-top shadow-sm legal-nav-bar">
+    <div class="container px-4 px-lg-5">
+        <div class="d-flex flex-wrap justify-content-center py-2 gap-2">
+            <a href="{% url 'terminos' %}" class="btn btn-sm rounded-pill px-3 py-1 text-secondary text-decoration-none hover-pill">
+                Términos y Condiciones
+            </a>
+            <a href="{% url 'privacidad' %}" class="btn btn-sm rounded-pill px-3 py-1 fw-bold bg-dark text-white text-decoration-none">
+                Política de Privacidad
+            </a>
+            <a href="{% url 'cookies' %}" class="btn btn-sm rounded-pill px-3 py-1 text-secondary text-decoration-none hover-pill">
+                Política de Cookies
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Contenido Principal -->
+<main class="py-5 bg-light">
+    <div class="container px-4 px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-xl-8">
+                
+                <div class="bg-white rounded-4 p-4 p-md-5 border legal-card">
+                    
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                        <div>
+                            <h2 class="h5 fw-bold text-dark mb-0">Protección de Datos Personales</h2>
+                            <small class="text-muted">Conforme a la Ley N° 19.628 de Chile</small>
+                        </div>
+                        <span class="text-muted small">Agosto 2026</span>
+                    </div>
+
+                    <!-- 1. Compromiso -->
+                    <section class="mb-4">
+                        <h3 class="h6 fw-bold text-dark mb-2">1. Compromiso de Privacidad</h3>
+                        <p class="text-secondary small leading-relaxed mb-0">
+                            Este documento describe el tratamiento de datos de la versión académica de <strong>LitMate</strong>. Su revisión legal pendiente debe completarse antes de una operación comercial pública.
+                        </p>
+                    </section>
+
+                    <!-- 2. Información que Recopilamos -->
+                    <section class="mb-4">
+                        <h3 class="h6 fw-bold text-dark mb-2">2. Información que Recopilamos</h3>
+                        <ul class="text-secondary small ps-3 mb-0">
+                            <li class="mb-1"><strong>Identificación:</strong> Nombre o apodo y correo electrónico al registrar una cuenta.</li>
+                            <li class="mb-1"><strong>Credenciales:</strong> Las contraseñas se almacenan mediante hash criptográfico unidireccional (PBKDF2/SHA-256). Nunca en texto plano.</li>
+                            <li class="mb-1"><strong>Actividad Literaria:</strong> Favoritos, estados de lectura, reseñas y valoraciones.</li>
+                            <li class="mb-1"><strong>Consultas con la IA:</strong> Mensajes al Asistente Literario para procesar recomendaciones en tiempo real.</li>
+                            <li class="mb-1"><strong>Datos de pago de prueba.</strong> Identificadores, estado y autorización de operaciones Webpay en integración. Los datos de las tarjetas de prueba se introducen en Transbank.</li>
+                        </ul>
+                    </section>
+
+                    <!-- 3. Finalidad del Tratamiento -->
+                    <section class="mb-4">
+                        <h3 class="h6 fw-bold text-dark mb-2">3. Finalidad del Tratamiento de Datos</h3>
+                        <p class="text-secondary small leading-relaxed mb-1">
+                            Utilizamos la información recopilada exclusivamente para:
+                        </p>
+                        <ol class="text-secondary small ps-3 mb-0">
+                            <li class="mb-1">Personalizar recomendaciones de libros y búsquedas en el catálogo.</li>
+                            <li class="mb-1">Gestionar el inicio de sesión y recuperación de contraseñas por correo.</li>
+                            <li class="mb-1">Habilitar el acceso a las funciones de suscripciones activas.</li>
+                            <li class="mb-1">Prevenir accesos no autorizados y fraudes en el servicio.</li>
+                        </ol>
+                    </section>
+
+                    <!-- 4. No Divulgación -->
+                    <section class="mb-4">
+                        <h3 class="h6 fw-bold text-dark mb-2">4. No Venta ni Comercialización de Datos</h3>
+                        <div class="p-3 rounded-3 mb-0 legal-notice-info">
+                            <p class="text-secondary small mb-0">
+                                <strong>Garantía de Confidencialidad:</strong> LitMate <strong>nunca vende, arrienda ni comercializa</strong> los datos personales o historiales de lectura de sus usuarios a empresas publicitarias o terceros.
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- 5. Seguridad Técnica -->
+                    <section class="mb-4">
+                        <h3 class="h6 fw-bold text-dark mb-2">5. Medidas de Seguridad</h3>
+                        <p class="text-secondary small leading-relaxed mb-0">
+                            La publicación utiliza HTTPS, cuentas personales, controles de acceso por propietario y protección CSRF en los formularios de LitMate. Revisa las preferencias de visibilidad de tus reseñas y lecturas antes de compartirlas.
+                        </p>
+                    </section>
+
+                    <!-- 6. Derechos del Usuario -->
+                    <section class="mb-4">
+                        <h3 class="h6 fw-bold text-dark mb-2">6. Tus Derechos (ARCO)</h3>
+                        <p class="text-secondary small leading-relaxed mb-0">
+                            Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, cancelación y oposición, así como solicitar la eliminación definitiva de tu cuenta y datos personales escribiendo a <a href="mailto:litmateproject@gmail.com" class="text-decoration-none text-dark fw-semibold">litmateproject@gmail.com</a>.
+                        </p>
+                    </section>
+
+                    <!-- Contacto -->
+                    <div class="pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="text-muted small">Consultas de privacidad: <a href="mailto:litmateproject@gmail.com" class="text-decoration-none text-dark fw-semibold">litmateproject@gmail.com</a></span>
+                        <a href="{% url 'contact' %}" class="btn btn-outline-dark btn-sm rounded-pill px-3">Contacto</a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

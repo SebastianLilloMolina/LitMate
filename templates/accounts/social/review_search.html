@@ -1,0 +1,21 @@
+<div data-review-search-results>
+{% if search_term %}
+    <ul class="lm-book-options">
+        {% for book in search_books %}
+            <li class="lm-panel lm-book-option">
+                <div data-choice-card>{% include 'accounts/social/book_card.html' %}</div>
+                <a class="lm-btn lm-small" href="?libro={{ book.catalogue_id }}&amp;q={{ search_term|urlencode }}"
+                   data-choose-book="{{ book.catalogue_id }}" data-book-label="{{ book.titulo }} · {{ book.autores }}"
+                   aria-label="Seleccionar {{ book.titulo }}">Elegir libro</a>
+            </li>
+        {% empty %}<li>No encontramos obras. Prueba con otro título, autor o ISBN.</li>{% endfor %}
+    </ul>
+    {% if search_books.has_other_pages %}
+        <nav class="lm-actions" aria-label="Páginas de resultados" data-review-search-pages>
+            {% if search_books.has_previous %}<a href="?q={{ search_term|urlencode }}&amp;pagina={{ search_books.previous_page_number }}">Anterior</a>{% endif %}
+            <span>Página {{ search_books.number }} de {{ search_books.paginator.num_pages }}</span>
+            {% if search_books.has_next %}<a href="?q={{ search_term|urlencode }}&amp;pagina={{ search_books.next_page_number }}">Siguiente</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+</div>

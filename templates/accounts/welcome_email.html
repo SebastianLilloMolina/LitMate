@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bienvenida a LitMate</title>
+</head>
+<body style="margin:0;background:#f1ebe1;font-family:Arial,sans-serif;color:#f7eee0">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f1ebe1">
+    <tr><td align="center" style="padding:20px 10px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#191612;border-radius:14px">
+        <tr><td align="center" style="padding:27px 18px;border-bottom:1px solid #806b47">
+          <img src="{{ origin }}/static/assets/img/litmate-navbar-logo.png" width="130" alt="LitMate" style="display:block;margin:0 auto 10px;width:130px;max-width:95%;height:auto">
+          <p style="margin:0;color:#e3d2b7;font-size:15px">Tu compañera de lecturas</p>
+        </td></tr>
+        <tr><td style="padding:24px">
+          <h1 style="margin:0 0 20px;text-align:center;font-family:Georgia,serif;color:#e3c176;font-size:29px;line-height:1.25">Tu próxima historia comienza aquí</h1>
+          <p style="margin:0 0 16px;line-height:1.55">¡Hola, {{ name }}!</p>
+          <p style="margin:0 0 16px;line-height:1.55">Te damos la bienvenida a LitMate. Cuéntanos qué recuerdas de un libro, pide ideas para tu próxima lectura o conversa sobre una historia que ya leíste.</p>
+          <ul style="margin:0 0 24px;padding-left:20px;line-height:1.8">
+            <li>Descubre libros con la asistente literaria.</li>
+            <li>Guarda favoritas y organiza tus lecturas.</li>
+            <li>Comparte opiniones en las reseñas.</li>
+          </ul>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+            <td align="center" bgcolor="#d5b674" style="border-radius:8px">
+              <a href="{{ origin }}/" style="display:block;padding:15px;color:#191612;font-weight:bold;text-decoration:none">Explorar LitMate</a>
+            </td>
+          </tr></table>
+        </td></tr>
+        <tr><td align="center" style="padding:20px 16px;border-top:1px solid #806b47;color:#e3d2b7;font-size:14px">El equipo de LitMate · <a href="{{ origin }}/" style="color:#e3c176">litmate.cl</a></td></tr>
+      </table>
+    </td></tr>
+  </table>
+{% if verify_url %}<div style="padding:16px;text-align:center"><a href="{{ verify_url }}" style="color:#8a672d;font-weight:bold">Verificar mi correo · 24 horas</a></div>{% endif %}
+</body>
+</html>

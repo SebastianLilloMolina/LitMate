@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Contacto - LitMate{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/reader-social.css' %}?v=20261207">
+<main class="lm-social lm-contact">
+  <div class="lm-shell">
+    <header class="lm-contact-heading"><p class="lm-kicker">Contacto</p>
+      <h1>Conversemos sobre LitMate</h1>
+      <p class="lm-muted">Consultas, sugerencias o dificultades con tu experiencia de lectura.</p>
+    </header>
+    <div class="lm-contact-grid">
+      <section class="lm-panel">
+        <h2>Escríbenos</h2>
+        <p class="lm-muted lm-small">Tu mensaje se guarda en la bandeja privada del equipo. El equipo podrá usar el correo que indiques para responderte.</p>
+        <form method="post" action="{% url 'contact' %}" class="lm-form lm-spaced">
+          {% csrf_token %}
+          {% if form.errors %}<div class="lm-form-error" role="alert"><p>Revisa los campos indicados.</p>{{ form.non_field_errors }}{{ form.website.errors }}</div>{% endif %}
+          <div hidden aria-hidden="true"><label for="website">Sitio web</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+          <div class="lm-contact-fields">
+            <div class="lm-field"><label for="name">Nombre</label><input id="name" name="name" value="{{ form.name.value|default_if_none:'' }}" maxlength="150" autocomplete="name" required {% if form.name.errors %}aria-invalid="true" aria-describedby="name-errors"{% endif %}><div id="name-errors">{{ form.name.errors }}</div></div>
+            <div class="lm-field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" value="{{ form.email.value|default_if_none:'' }}" maxlength="254" autocomplete="email" required {% if form.email.errors %}aria-invalid="true" aria-describedby="email-errors"{% endif %}><div id="email-errors">{{ form.email.errors }}</div></div>
+          </div>
+          <div class="lm-field"><label for="phone">Teléfono <span class="lm-muted lm-small">Opcional</span></label><input id="phone" name="phone" type="tel" value="{{ form.phone.value|default_if_none:'' }}" maxlength="50" autocomplete="tel">{{ form.phone.errors }}</div>
+          <div class="lm-field"><label for="message">Mensaje</label><textarea id="message" name="message" rows="6" maxlength="5000" required {% if form.message.errors %}aria-invalid="true" aria-describedby="message-errors"{% endif %}>{{ form.message.value|default_if_none:'' }}</textarea><div id="message-errors">{{ form.message.errors }}</div></div>
+          <div class="lm-actions"><button class="lm-btn lm-primary" type="submit">Enviar mensaje</button><span class="lm-muted lm-small">Hasta 5000 caracteres</span></div>
+        </form>
+      </section>
+      <aside class="lm-contact-aside">
+        <div class="lm-contact-art" role="img" aria-label="Libros y espacio de lectura"></div>
+        <section class="lm-panel"><h2>Equipo LitMate</h2><p class="lm-muted">Santiago, Chile</p>
+          <p class="lm-small">Incluye el título de la obra o la sección que necesitas consultar. Conserva tus contraseñas y datos bancarios en privado.</p>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=INACAP+Puente+Alto" target="_blank" rel="noopener noreferrer">Ver ubicación de INACAP Puente Alto</a>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+{% endblock %}

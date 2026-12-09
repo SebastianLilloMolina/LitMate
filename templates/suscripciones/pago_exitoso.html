@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}¡Pago Exitoso! - Suscripción LitMate{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<header class="masthead" style="background-image: url('{% static "assets/img/libreria.jpg" %}'); background-position: center 30%;">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7 text-center">
+                <div class="page-heading">
+                    <h1 class="text-white">¡Suscripción Activada!</h1>
+                    <span class="subheading">Tu pago ha sido procesado exitosamente</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Contenido del Comprobante -->
+<div class="container px-4 px-lg-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <!-- Tarjeta Principal del Comprobante -->
+            <div class="card border-0 shadow-lg p-4 p-md-5 receipt-card" id="receiptCard">
+                
+                <!-- Encabezado de Éxito -->
+                <div class="text-center mb-4 pb-3 border-bottom">
+                    <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center mb-3 shadow receipt-success-icon">
+                        <i class="iconoir-check fa-3x"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-1">¡Gracias por unirte a LitMate {{ plan.nombre }}!</h3>
+                    <p class="text-muted">Hemos enviado la confirmación y el recibo a <strong>{{ user.email }}</strong></p>
+                </div>
+
+                <!-- Detalle de la Transacción -->
+                <div class="bg-light p-4 rounded-3 mb-4 receipt-box">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-primary px-3 py-2 rounded-pill"><i class="iconoir-page me-1"></i> COMPROBANTE OFICIAL</span>
+                        <span class="text-muted small">Fecha: {{ pago.fecha_pago|date:"d/m/Y H:i" }}</span>
+                    </div>
+
+                    <div class="row g-3 small">
+                        <div class="col-sm-6">
+                            <span class="text-muted d-block">Código de Transacción:</span>
+                            <strong class="font-monospace text-dark fs-6">{{ pago.referencia_transaccion }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted d-block">Método de Pago:</span>
+                            <strong class="text-capitalize text-dark"><i class="iconoir-credit-card text-primary me-1"></i> {{ pago.get_metodo_pago_display|default:pago.metodo_pago }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted d-block">Titular de la Cuenta:</span>
+                            <strong class="text-dark">{{ user.get_full_name|default:user.username }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted d-block">Plan Contratado:</span>
+                            <strong class="text-dark">{{ plan.nombre }} ({{ plan.periodo|capfirst }})</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted d-block">Vigencia de Suscripción:</span>
+                            <strong class="text-success"><i class="iconoir-calendar me-1"></i> Activa hasta {{ suscripcion.fecha_fin|date:"d/m/Y"|default:"Indefinida" }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted d-block">Monto Pagado:</span>
+                            <strong class="text-dark fs-5">${{ pago.monto|floatformat:0 }} {{ pago.moneda }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de Acción Inmediata -->
+                <div class="d-flex flex-wrap gap-2 justify-content-center pt-2">
+                    <a href="{% url 'chatbot_page' %}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold text-uppercase shadow-sm">
+                        <i class="iconoir-sparks me-1"></i> Probar Asistente IA
+                    </a>
+                    <a href="{% url 'buscar_libros' %}" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-bold text-uppercase">
+                        <i class="iconoir-search me-1"></i> Explorar Libros
+                    </a>
+                    <a href="{% url 'suscripciones:mi_suscripcion' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                        <i class="iconoir-user me-1"></i> Mi Suscripción
+                    </a>
+                    <button onclick="window.print()" class="btn btn-light border rounded-pill px-3 py-2 text-muted" title="Imprimir comprobante">
+                        <i class="iconoir-printer me-1"></i> Imprimir
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

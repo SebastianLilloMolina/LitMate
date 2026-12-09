@@ -1,0 +1,17 @@
+{% extends 'accounts/social/frame.html' %}
+{% block social_content %}
+<div class="lm-feed">
+    <div class="lm-stack">
+        <header class="lm-feed-heading">
+            <div><h1>Reseñas LitMate</h1><p class="lm-muted">Valoraciones y reseñas de libros escritas por lectores.</p></div>
+            {% if user.is_authenticated %}<a class="lm-btn lm-primary" href="{% url 'social_new_post' %}">Nueva reseña</a>{% endif %}
+        </header>
+        <nav class="lm-tabs" aria-label="Filtrar publicaciones">
+            <a href="?ver=recientes" {% if feed_scope == 'recientes' %}aria-current="page"{% endif %}>Recientes</a>
+            {% if user.is_authenticated %}<a href="?ver=seguidos" {% if feed_scope == 'seguidos' %}aria-current="page"{% endif %}>Seguidos</a>{% endif %}
+        </nav>
+        <p class="visually-hidden" role="status" data-review-update></p>
+        {% include 'accounts/social/feed_entries.html' %}
+    </div>
+</div>
+{% endblock %}

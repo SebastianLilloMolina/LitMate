@@ -1,0 +1,13 @@
+{% extends 'accounts/checkout/frame.html' %}
+{% block checkout_content %}
+<nav class="lm-tabs" aria-label="Etapas del checkout"><a href="{% url 'sim_checkout' plan.slug %}">Resumen</a><span aria-current="step">Método</span><span>Confirmación</span></nav>
+<h1>Método de pago</h1><p>{{ plan.nombre }} · {{ plan.precio_visible }} {{ plan.moneda }} al mes</p>
+<form method="post" class="lm-panel lm-form" data-submit-once>{% csrf_token %}{{ form.submission_id }}{{ form.submission_id.errors }}{{ form.non_field_errors }}
+{% if commercial_checkout or public_webpay_test %}<p><strong>Webpay Plus</strong></p><p>Completarás la operación en la página de Transbank.</p>
+{% else %}
+<fieldset><legend>Medio de prueba</legend>{{ form.method }}{{ form.method.errors }}</fieldset>
+<p>Si eliges Webpay de integración, utiliza una tarjeta oficial de prueba.</p>{% endif %}
+{% if same_plan %}<label class="lm-check">{{ form.renew }} {{ form.renew.label }}</label>{{ form.renew.errors }}{% endif %}
+{% if form.scenario %}{% include 'accounts/social/field.html' with field=form.scenario %}{% endif %}
+<div class="lm-actions"><button class="lm-btn lm-primary" type="submit">Continuar</button><a class="lm-btn" href="{% url 'sim_checkout' plan.slug %}">Volver</a></div>
+</form>{% endblock %}
